@@ -1,16 +1,29 @@
 import requests
 
+
 class CurrencyConverter:
-    def __init__(self, api_key: str):
-        self.base_url = f"https://v6.exchangerate-api.com/v6/{api_key}/latest/"
-    
-    def convert(self, amount:float, from_currency:str, to_currency:str):
-        """Convert the amount from one currency to another"""
-        url = f"{self.base_url}/{from_currency}"
-        response = requests.get(url)
-        if response.status_code != 200:
-            raise Exception("API call failed:", response.json())
-        rates = response.json()["conversion_rates"]
-        if to_currency not in rates:
-            raise ValueError(f"{to_currency} not found in exchange rates.")
-        return amount * rates[to_currency]
+    def __init__(self):
+        self.base_url = "https://api.frankfurter.dev/v2/rates"
+
+    def convert(self, amount: float, from_currency: str, to_currency: str) -> float:
+        """Convert an amount using Frankfurter's latest reference rate."""
+        from_currency = from_currency.strip().upper()
+        to_currency = to_currency.strip().upper()
+
+        if from_currency == to_currency:
+            return amount
+
+        response = requests.get(
+            self.base_url,
+            params={"base": from_currency, "quotes": to_currency},
+            timeout=10,
+        )
+        response.raise_for_status()
+
+        rates = response.json()
+        if not rates:
+            raise ValueError(
+                f"No exchange rate found for {from_currency}/{to_currency}."
+            )
+
+        return round(amount * float(rates[0]["rate"]), 2)
