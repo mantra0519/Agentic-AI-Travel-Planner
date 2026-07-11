@@ -1,10 +1,17 @@
 import requests
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 
 class CurrencyConverter:
     def __init__(self):
         self.base_url = "https://api.frankfurter.dev/v2/rates"
 
+    @retry(
+        reraise=True,
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=1, max=8),
+        retry=retry_if_exception_type(requests.exceptions.RequestException),
+    )
     def convert(self, amount: float, from_currency: str, to_currency: str) -> float:
         """Convert an amount using Frankfurter's latest reference rate."""
         from_currency = from_currency.strip().upper()

@@ -1,5 +1,3 @@
-import os
-import json
 from langchain_tavily import TavilySearch
 from langchain_google_community import GooglePlacesTool, GooglePlacesAPIWrapper 
 

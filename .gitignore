@@ -12,3 +12,15 @@ venv/
 env
 .env
 .env.name
+
+# Generated at runtime - never committed
+output/
+logs/
+data/
+my_graph.png
+
+# Test/coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/

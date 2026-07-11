@@ -19,6 +19,9 @@ SYSTEM_PROMPT = SystemMessage(
     - Weather details
     
     Use the available tools to gather information and make detailed cost breakdowns.
+    Never write raw tool-call syntax (for example "<function=name>{...}</function>")
+    directly in your response text - always invoke tools through the normal tool-calling
+    mechanism, and only include the actual data they return in your final answer.
     Provide everything in one comprehensive response formatted in clean Markdown.
     """
 )

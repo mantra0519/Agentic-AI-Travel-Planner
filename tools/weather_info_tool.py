@@ -1,5 +1,7 @@
 import os
 from utils.weather_info import WeatherForecastTool
+from utils.cache import ttl_cache
+from utils.settings import get_settings
 from langchain.tools import tool
 from typing import List
 from dotenv import load_dotenv
@@ -9,11 +11,13 @@ class WeatherInfoTool:
         load_dotenv()
         self.api_key = os.environ.get("OPENWEATHERMAP_API_KEY")
         self.weather_service = WeatherForecastTool(self.api_key)
+        self.cache_ttl = get_settings().cache_ttl_seconds
         self.weather_tool_list = self._setup_tools()
-    
+
     def _setup_tools(self) -> List:
         """Setup all tools for the weather forecast tool"""
         @tool
+        @ttl_cache(ttl=self.cache_ttl)
         def get_current_weather(city: str) -> str:
             """Get current weather for a city"""
             weather_data = self.weather_service.get_current_weather(city)
@@ -24,6 +28,7 @@ class WeatherInfoTool:
             return f"Could not fetch weather for {city}"
         
         @tool
+        @ttl_cache(ttl=self.cache_ttl)
         def get_weather_forecast(city: str) -> str:
             """Get weather forecast for a city"""
             forecast_data = self.weather_service.get_forecast_weather(city)
