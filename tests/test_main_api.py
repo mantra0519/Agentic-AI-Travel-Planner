@@ -1,5 +1,6 @@
 from fastapi.testclient import TestClient
 
+import main
 from main import _strip_leaked_tool_call_syntax, app
 
 API_KEY_HEADERS = {"X-API-Key": "test-backend-key"}
@@ -54,6 +55,40 @@ def test_query_success_path(monkeypatch):
     assert body["answer"] == "Here is your plan"
     assert body["saved_as"] == "output/fake.md"
     assert "request_id" in body
+
+
+def test_query_rejects_when_daily_cap_reached(monkeypatch):
+    monkeypatch.setattr(main.settings, "daily_request_cap", 1)
+    monkeypatch.setattr(main.usage_tracker, "count_llm_requests_today", lambda: 1)
+
+    with TestClient(app) as client:
+        response = client.post(
+            "/query",
+            json={"question": "Plan a trip to Rome"},
+            headers=API_KEY_HEADERS,
+        )
+
+    assert response.status_code == 429
+    assert "daily capacity" in response.json()["error"].lower()
+
+
+def test_query_dev_key_bypasses_daily_cap(monkeypatch):
+    monkeypatch.setattr(main.settings, "daily_request_cap", 1)
+    monkeypatch.setattr(main.usage_tracker, "count_llm_requests_today", lambda: 1)
+    monkeypatch.setattr(main.settings, "dev_api_key", "test-dev-key")
+
+    with TestClient(app) as client:
+        fake_message = type("FakeMessage", (), {"content": "Here is your plan"})()
+        monkeypatch.setattr(app.state.react_app, "invoke", lambda messages: {"messages": [fake_message]})
+        monkeypatch.setattr("main.save_document", lambda text: "output/fake.md")
+
+        response = client.post(
+            "/query",
+            json={"question": "Plan a trip to Rome"},
+            headers={"X-API-Key": "test-dev-key"},
+        )
+
+    assert response.status_code == 200
 
 
 def test_strip_leaked_tool_call_syntax_removes_tags():

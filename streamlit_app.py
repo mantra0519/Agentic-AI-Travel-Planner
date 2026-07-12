@@ -33,8 +33,15 @@ REQUEST_TIMEOUT_SECONDS = 120
 COLD_START_STATUS_CODES = {502, 503}
 
 
+def _is_daily_cap_message(backend_detail: str) -> bool:
+    return bool(backend_detail) and "daily capacity" in backend_detail.lower()
+
+
 def _friendly_error_message(status_code: int, backend_detail: str) -> str:
     """Map backend error responses to messages a visitor actually understands."""
+    if _is_daily_cap_message(backend_detail):
+        # Distinct from a plain rate limit - waiting a minute won't help here, only tomorrow will.
+        return backend_detail
     if status_code == 429:
         return "You're sending requests a bit too fast - please wait about a minute and try again."
     if status_code in COLD_START_STATUS_CODES:
@@ -45,6 +52,15 @@ def _friendly_error_message(status_code: int, backend_detail: str) -> str:
     if status_code == 504:
         return backend_detail or "That request took too long to finish. Please try again."
     return backend_detail or f"Something went wrong (HTTP {status_code}). Please try again."
+
+
+def _is_retryable_soon(status_code: int, backend_detail: str) -> bool:
+    """Whether a short wait + Retry click can plausibly fix this, vs. only time (a new day,
+    a human fixing config) can. The daily cap is the one case that looks retryable by status
+    code alone but isn't."""
+    if _is_daily_cap_message(backend_detail):
+        return False
+    return status_code in COLD_START_STATUS_CODES or status_code == 429
 
 
 if "messages" not in st.session_state:
@@ -156,7 +172,9 @@ def _submit_query(question: str, show_user_message: bool = True, is_retry: bool 
                 except ValueError:
                     detail = ""
                 st.error(_friendly_error_message(response.status_code, detail))
-                st.session_state.retry_question = question if response.status_code in COLD_START_STATUS_CODES else None
+                st.session_state.retry_question = (
+                    question if _is_retryable_soon(response.status_code, detail) else None
+                )
 
 
 user_input = st.chat_input("e.g. Plan a trip to Goa for 5 days")

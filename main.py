@@ -106,8 +106,13 @@ api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 async def verify_api_key(api_key: Optional[str] = Security(api_key_header)) -> None:
     if not settings.backend_api_key:
         return
-    if not api_key or not secrets.compare_digest(api_key, settings.backend_api_key):
+    if not api_key:
         raise TravelPlannerException("Invalid or missing API key.", status_code=401)
+    if secrets.compare_digest(api_key, settings.backend_api_key):
+        return
+    if settings.dev_api_key and secrets.compare_digest(api_key, settings.dev_api_key):
+        return
+    raise TravelPlannerException("Invalid or missing API key.", status_code=401)
 
 
 async def verify_admin_key(api_key: Optional[str] = Security(api_key_header)) -> None:
@@ -215,7 +220,7 @@ async def query_travel_agent(
         and usage_tracker.count_llm_requests_today() >= settings.daily_request_cap
     ):
         raise TravelPlannerException(
-            "Daily capacity reached - please try again tomorrow.", status_code=503
+            "Daily capacity reached - please try again tomorrow.", status_code=429
         )
 
     try:
