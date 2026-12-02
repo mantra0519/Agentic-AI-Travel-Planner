@@ -1,4 +1,4 @@
-from utils.expense_calculator import Calculator
+from travel_planner.tools.calculator import Calculator
 
 
 def test_multiply():

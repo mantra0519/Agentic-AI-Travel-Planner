@@ -1,4 +1,4 @@
-from utils.config_loader import load_config
+from travel_planner.core.config import load_config
 
 
 def test_load_config_returns_llm_section():

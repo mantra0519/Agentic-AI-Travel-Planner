@@ -55,7 +55,7 @@ def log_request(
                 _init_db()
                 conn.execute(insert_sql, params)
     except sqlite3.Error:
-        from logger.logging import logger
+        from travel_planner.core.log import logger
 
         logger.warning("Failed to write usage log entry (request_id=%s)", request_id, exc_info=True)
 

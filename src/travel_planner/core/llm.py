@@ -5,9 +5,9 @@ from langchain_core.language_models import BaseChatModel
 from langchain_groq import ChatGroq
 from langchain_openai import ChatOpenAI
 
-from logger.logging import logger
-from utils.config_loader import load_config
-from utils.settings import get_settings
+from travel_planner.core.config import load_config
+from travel_planner.core.log import logger
+from travel_planner.core.settings import get_settings
 
 Provider = Literal["groq", "openai"]
 

@@ -58,7 +58,7 @@ Fill in `.env`. At minimum, set `MODEL_PROVIDER` (`openai` or `groq`) and the ma
 In two terminals:
 
 ```bash
-uv run uvicorn main:app --reload --port 8000
+uv run uvicorn travel_planner.api.app:app --reload --port 8000
 ```
 
 ```bash
@@ -80,10 +80,10 @@ This starts the backend on `:8000` and the Streamlit UI on `:8501`, wired togeth
 ## Architecture
 
 ```
-streamlit_app.py  --(HTTP + X-API-Key)-->  main.py (FastAPI)
+streamlit_app.py  --(HTTP + X-API-Key)-->  api/app.py (FastAPI)
                                               |
                                               v
-                                    agent/agentic_workflow.py
+                                    agents/react.py
                                       (LangGraph agent loop)
                                               |
                           -----------------------------------------
@@ -108,7 +108,7 @@ All endpoints except `/health` require the `X-API-Key` header (skipped only if `
 
 Deployed on [Render](https://render.com) as two separate Web Services built from the included `Dockerfile`:
 
-- **Backend** — Docker Command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- **Backend** — Docker Command: `uvicorn travel_planner.api.app:app --host 0.0.0.0 --port $PORT`
 - **Frontend** — Docker Command: `streamlit run streamlit_app.py --server.address=0.0.0.0 --server.port=$PORT`, with `BACKEND_URL` pointed at the backend's Render URL
 
 Streamlit needs a persistent connection and this agent can take real time per request (it chains multiple tool calls), so a platform built for long-running processes — like Render — is a better fit than a serverless one.

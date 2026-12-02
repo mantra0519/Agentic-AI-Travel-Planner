@@ -4,7 +4,7 @@ from unittest.mock import patch
 import pytest
 import requests
 
-from utils.weather_info import WeatherForecastTool
+from travel_planner.tools.weather import WeatherForecastTool
 
 SECRET_KEY = "super-secret-appid-value"
 
@@ -19,7 +19,7 @@ def test_current_weather_network_error_does_not_leak_api_key():
         f"Failed to connect: https://api.openweathermap.org/data/2.5/weather?q=Paris&appid={SECRET_KEY}"
     )
     with (
-        patch("utils.weather_info.requests.get", side_effect=leaking_error),
+        patch("travel_planner.tools.weather.requests.get", side_effect=leaking_error),
         pytest.raises(RuntimeError) as exc_info,
     ):
         tool.get_current_weather("Paris")
@@ -34,7 +34,7 @@ def test_forecast_weather_network_error_does_not_leak_api_key():
         f"Failed to connect: https://api.openweathermap.org/data/2.5/forecast?q=Paris&appid={SECRET_KEY}"
     )
     with (
-        patch("utils.weather_info.requests.get", side_effect=leaking_error),
+        patch("travel_planner.tools.weather.requests.get", side_effect=leaking_error),
         pytest.raises(RuntimeError) as exc_info,
     ):
         tool.get_forecast_weather("Paris")

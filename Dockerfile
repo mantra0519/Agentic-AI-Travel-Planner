@@ -9,18 +9,14 @@ ENV UV_COMPILE_BYTECODE=1 \
 
 WORKDIR /app
 
-COPY pyproject.toml uv.lock ./
+COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY agent/ ./agent/
-COPY config/ ./config/
-COPY exception/ ./exception/
-COPY logger/ ./logger/
-COPY prompt_library/ ./prompt_library/
-COPY tools/ ./tools/
-COPY utils/ ./utils/
-COPY main.py streamlit_app.py ./
+COPY src/ ./src/
+RUN uv sync --frozen --no-dev --no-editable
+
+COPY streamlit_app.py ./
 
 EXPOSE 8000 8501
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn travel_planner.api.app:app --host 0.0.0.0 --port ${PORT:-8000}"]

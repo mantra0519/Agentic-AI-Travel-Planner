@@ -32,8 +32,12 @@ dev = [
     "ruff>=0.15,<0.16",
 ]
 
-[tool.uv]
-package = false
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/travel_planner"]
 
 [tool.ruff]
 target-version = "py312"
@@ -45,4 +49,3 @@ select = ["E", "W", "F", "I", "UP", "B", "SIM", "PT", "RUF", "ERA"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["."]

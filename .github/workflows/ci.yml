@@ -47,4 +47,4 @@ jobs:
       - name: Import app inside image
         run: >
           docker run --rm -e MODEL_PROVIDER=groq -e GROQ_API_KEY=ci-placeholder
-          travel-planner:ci python -c "import main"
+          travel-planner:ci python -c "import travel_planner.api.app"

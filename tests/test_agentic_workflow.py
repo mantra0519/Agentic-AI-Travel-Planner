@@ -1,6 +1,6 @@
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from agent.agentic_workflow import GraphBuilder
+from travel_planner.agents.react import GraphBuilder
 
 
 def _build_graph_builder():
@@ -31,7 +31,7 @@ def test_trim_history_drops_oldest_turns_but_keeps_original_question():
         messages.append(ToolMessage(content=f"result {i}", tool_call_id=str(i)))
     messages.append(AIMessage(content="Final answer"))
 
-    from utils.settings import get_settings
+    from travel_planner.core.settings import get_settings
 
     get_settings.cache_clear()
     import os

@@ -8,7 +8,7 @@ services:
       - ./output:/app/output
       - ./logs:/app/logs
       - ./data:/app/data
-    command: uvicorn main:app --host 0.0.0.0 --port 8000
+    command: uvicorn travel_planner.api.app:app --host 0.0.0.0 --port 8000
 
   frontend:
     build: .

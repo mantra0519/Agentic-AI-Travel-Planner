@@ -2,7 +2,6 @@ import argparse
 import json
 import re
 import subprocess
-import sys
 import time
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
@@ -10,13 +9,11 @@ from pathlib import Path
 
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
 
+from travel_planner.agents.react import GraphBuilder
+from travel_planner.api.app import _strip_leaked_tool_call_syntax
+from travel_planner.core.settings import get_settings
+
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
-
-from agent.agentic_workflow import GraphBuilder  # noqa: E402
-from main import _strip_leaked_tool_call_syntax  # noqa: E402
-from utils.settings import get_settings  # noqa: E402
-
 OUT_DIR = Path(__file__).resolve().parent
 PAUSE_BETWEEN_RUNS_SECONDS = 70
 GROQ_USD_PER_M_INPUT = 0.33

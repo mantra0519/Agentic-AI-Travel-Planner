@@ -3,9 +3,9 @@ import os
 from dotenv import load_dotenv
 from langchain_core.tools import BaseTool, tool
 
-from utils.cache import ttl_cache
-from utils.settings import get_settings
-from utils.weather_info import WeatherForecastTool
+from travel_planner.core.cache import ttl_cache
+from travel_planner.core.settings import get_settings
+from travel_planner.tools.weather import WeatherForecastTool
 
 
 def format_forecast(city: str, forecast_data: dict) -> str:

@@ -1,6 +1,6 @@
 from langchain_core.tools import BaseTool, tool
 
-from utils.expense_calculator import Calculator
+from travel_planner.tools.calculator import Calculator
 
 
 class CalculatorTool:

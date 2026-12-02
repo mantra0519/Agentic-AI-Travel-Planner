@@ -1,7 +1,7 @@
 from datetime import datetime
 from pathlib import Path
 
-from utils.save_to_document import render_plan, save_document
+from travel_planner.api.export import render_plan, save_document
 
 
 def test_render_plan_has_no_indented_lines_or_attribution() -> None:

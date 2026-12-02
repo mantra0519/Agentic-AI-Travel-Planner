@@ -1,7 +1,7 @@
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
-from logger.logging import logger, request_id_var
+from travel_planner.core.log import logger, request_id_var
 
 
 class TravelPlannerException(Exception):

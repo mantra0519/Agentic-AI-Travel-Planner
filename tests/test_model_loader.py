@@ -1,7 +1,7 @@
 import pytest
 from langchain_groq import ChatGroq
 
-from utils.model_loader import ModelLoader
+from travel_planner.core.llm import ModelLoader
 
 
 def test_groq_loader_uses_model_from_config() -> None:

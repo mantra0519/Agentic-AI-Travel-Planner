@@ -1,6 +1,6 @@
 from langchain_core.tools import BaseTool, tool
 
-from utils.currency_converter import CurrencyConverter
+from travel_planner.tools.currency import CurrencyConverter
 
 
 class CurrencyConverterTool:
