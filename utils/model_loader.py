@@ -1,48 +1,35 @@
 import os
-from typing import Any, Literal
+from typing import Literal, get_args
 
+from langchain_core.language_models import BaseChatModel
 from langchain_groq import ChatGroq
 from langchain_openai import ChatOpenAI
-from pydantic import BaseModel, ConfigDict, Field
 
+from logger.logging import logger
 from utils.config_loader import load_config
 from utils.settings import get_settings
 
+Provider = Literal["groq", "openai"]
 
-class ConfigLoader:
-    def __init__(self):
-        print("Loaded config.....")
+
+class ModelLoader:
+    def __init__(self, model_provider: str = "groq") -> None:
+        if model_provider not in get_args(Provider):
+            raise ValueError(f"Unsupported model provider: {model_provider}")
+        self.model_provider = model_provider
         self.config = load_config()
 
-    def __getitem__(self, key):
-        return self.config[key]
+    def model_name(self) -> str:
+        return self.config["llm"][self.model_provider]["model_name"]
 
-
-class ModelLoader(BaseModel):
-    model_config = ConfigDict(arbitrary_types_allowed=True)
-
-    model_provider: Literal["groq", "openai"] = "groq"
-    config: ConfigLoader | None = Field(default=None, exclude=True)
-
-    def model_post_init(self, __context: Any) -> None:
-        self.config = ConfigLoader()
-
-    def load_llm(self):
-        """
-        Load and return the LLM model.
-        """
-        print("LLM loading...")
-        print(f"Loading model from provider: {self.model_provider}")
+    def load_llm(self) -> BaseChatModel:
+        model_name = self.model_name()
         max_tokens = get_settings().llm_max_tokens
+        logger.info("Loading LLM provider=%s model=%s", self.model_provider, model_name)
         if self.model_provider == "groq":
-            print("Loading LLM from Groq..............")
-            groq_api_key = os.getenv("GROQ_API_KEY")
-            model_name = self.config["llm"]["groq"]["model_name"]
-            llm = ChatGroq(model=model_name, api_key=groq_api_key, max_tokens=max_tokens)
-        elif self.model_provider == "openai":
-            print("Loading LLM from OpenAI..............")
-            openai_api_key = os.getenv("OPENAI_API_KEY")
-            model_name = self.config["llm"]["openai"]["model_name"]
-            llm = ChatOpenAI(model_name=model_name, api_key=openai_api_key, max_tokens=max_tokens)
-
-        return llm
+            return ChatGroq(
+                model=model_name, api_key=os.getenv("GROQ_API_KEY"), max_tokens=max_tokens
+            )
+        return ChatOpenAI(
+            model=model_name, api_key=os.getenv("OPENAI_API_KEY"), max_tokens=max_tokens
+        )

@@ -11,6 +11,5 @@ my_graph.png
 .env
 .pytest_cache/
 .ruff_cache/
-notebook/
 tests/
 conftest.py
