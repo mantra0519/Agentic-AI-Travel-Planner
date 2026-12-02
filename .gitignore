@@ -24,3 +24,9 @@ my_graph.png
 .coverage
 htmlcov/
 .ruff_cache/
+
+# ML artefacts
+mlruns/
+models/guard/torch/
+
+models/guard/model.onnx

@@ -15,6 +15,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY src/ ./src/
 RUN uv sync --frozen --no-dev --no-editable
 
+COPY models/guard/model.int8.onnx models/guard/tokenizer.json models/guard/guard.json ./models/guard/
 COPY streamlit_app.py ./
 
 EXPOSE 8000 8501

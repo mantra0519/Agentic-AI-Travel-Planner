@@ -21,6 +21,9 @@ from travel_planner.core.settings import Settings
 from travel_planner.domain.itinerary import Category, DayDraft, ItemDraft
 from travel_planner.domain.money import Money
 from travel_planner.domain.pricing import RateTable
+from travel_planner.guard.classifier import GuardDecision
+from travel_planner.guard.keywords import contains_prompt_injection
+from travel_planner.guard.labels import GuardLabel
 from travel_planner.tools.places import SearchResult
 from travel_planner.tools.weather import DailyForecast
 
@@ -174,3 +177,17 @@ def make_service(
         today=lambda: TODAY,
     )
     return PlanService(build_graph(deps, checkpointer or InMemorySaver(serde=serializer())))
+
+
+class ScriptedGuard:
+    def classify(self, text: str) -> GuardDecision:
+        if contains_prompt_injection(text):
+            label = GuardLabel.INJECTION
+        elif "capital of" in text.lower():
+            label = GuardLabel.OFF_TOPIC
+        else:
+            label = GuardLabel.TRAVEL
+        travel = label == GuardLabel.TRAVEL
+        return GuardDecision(
+            label=label, blocked=not travel, travel_probability=float(travel), source="scripted"
+        )

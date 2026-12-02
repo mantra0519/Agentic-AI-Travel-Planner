@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 
 import pytest
-from fakes import make_client, make_service, plan
+from fakes import ScriptedGuard, make_client, make_service, plan
 from fastapi.testclient import TestClient
 
 from travel_planner.api import app as app_module
@@ -17,6 +17,7 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setattr(app_module, "save_document", lambda text: "output/fake.md")
     with TestClient(app) as test_client:
         app.state.plans = make_service(make_client([plan()]))
+        app.state.guard = ScriptedGuard()
         yield test_client
 
 
@@ -112,3 +113,20 @@ def test_admin_stats(client: TestClient) -> None:
     assert client.get("/admin/stats").status_code == 401
     response = client.get("/admin/stats", headers=ADMIN_KEY_HEADERS)
     assert "total_requests" in response.json()
+
+
+@pytest.mark.parametrize("path", ["/query", "/plans"])
+def test_off_topic_question_is_rejected_with_a_helpful_message(
+    client: TestClient, path: str
+) -> None:
+    body = {"question": "What is the capital of France?"}
+    response = client.post(path, json=body, headers=API_KEY_HEADERS)
+    assert response.status_code == 400
+    assert "only help with planning trips" in response.json()["error"]
+
+
+def test_off_topic_looking_edit_is_allowed(client: TestClient) -> None:
+    plan_id = client.post("/plans", json=QUESTION, headers=API_KEY_HEADERS).json()["plan_id"]
+    edit = {"instructions": "What is the capital of Portugal, add it"}
+    response = client.post(f"/plans/{plan_id}/edit", json=edit, headers=API_KEY_HEADERS)
+    assert response.status_code == 200

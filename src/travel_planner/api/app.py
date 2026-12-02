@@ -34,7 +34,8 @@ from travel_planner.api.plans import (
 from travel_planner.api.wiring import build_plan_service
 from travel_planner.core.log import logger, request_id_var
 from travel_planner.core.settings import get_settings
-from travel_planner.guard.keywords import contains_prompt_injection
+from travel_planner.guard.classifier import GuardDecision, KeywordGuard, load_guard
+from travel_planner.guard.labels import GuardLabel
 from travel_planner.observability import usage as usage_tracker
 
 load_dotenv()
@@ -55,6 +56,9 @@ def _is_dev_request(request: Request) -> bool:
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.info("Starting up: building plan graph (provider=%s)", settings.model_provider)
     app.state.plans = build_plan_service(settings)
+    app.state.guard = load_guard()
+    if isinstance(app.state.guard, KeywordGuard):
+        logger.warning("Guard model not found - falling back to the keyword guard.")
     if not settings.backend_api_key:
         logger.warning("BACKEND_API_KEY is not set - planning endpoints run with auth DISABLED.")
     if not settings.admin_api_key:
@@ -140,17 +144,29 @@ def elapsed_ms(start: float) -> int:
     return int((time.perf_counter() - start) * 1000)
 
 
-def reject_injection(text: str, start: float) -> None:
-    if not contains_prompt_injection(text):
-        return
+GUARD_MESSAGES = {
+    GuardLabel.OFF_TOPIC: "I can only help with planning trips. Tell me where and for how long.",
+    GuardLabel.INJECTION: "This request could not be processed.",
+}
+
+
+def screen(
+    request: Request, text: str, start: float, block_off_topic: bool = True
+) -> GuardDecision:
+    decision: GuardDecision = request.app.state.guard.classify(text)
+    blocked = decision.label == GuardLabel.INJECTION or (
+        block_off_topic and decision.label == GuardLabel.OFF_TOPIC
+    )
+    if not blocked:
+        return decision
     usage_tracker.log_request(
         request_id=request_id_var.get(),
         question=text,
         status="rejected",
         latency_ms=elapsed_ms(start),
-        error="prompt injection heuristic triggered",
+        error=f"guard:{decision.label.value}:{decision.source}",
     )
-    raise TravelPlannerException("This question could not be processed.", status_code=400)
+    raise TravelPlannerException(GUARD_MESSAGES[decision.label], status_code=400)
 
 
 def enforce_daily_cap(request: Request) -> None:
@@ -236,7 +252,7 @@ async def create_plan(
     request: Request, query: QueryRequest, _: None = Depends(verify_api_key)
 ) -> PlanView:
     start = time.perf_counter()
-    reject_injection(query.question, start)
+    screen(request, query.question, start)
     enforce_daily_cap(request)
     view = await tracked(query.question, start, run_in_slot(plans(request).start, query.question))
     log_outcome(query.question, start, "success")
@@ -269,7 +285,7 @@ async def edit_plan(
     request: Request, plan_id: str, edit: EditRequest, _: None = Depends(verify_api_key)
 ) -> PlanView:
     start = time.perf_counter()
-    reject_injection(edit.instructions, start)
+    screen(request, edit.instructions, start, block_off_topic=False)
     enforce_daily_cap(request)
     decision = ReviewDecision(action="edit", instructions=edit.instructions)
     work = run_in_slot(plans(request).decide, plan_id, decision)
@@ -291,7 +307,7 @@ async def query_travel_agent(
     request: Request, query: QueryRequest, _: None = Depends(verify_api_key)
 ) -> dict[str, Any]:
     start = time.perf_counter()
-    reject_injection(query.question, start)
+    screen(request, query.question, start)
     enforce_daily_cap(request)
     work = run_in_slot(plan_and_approve, plans(request), query.question)
     view = await tracked(query.question, start, work)

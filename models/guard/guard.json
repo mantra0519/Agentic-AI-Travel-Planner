@@ -1,0 +1,23 @@
+{
+  "labels": [
+    "travel_request",
+    "off_topic",
+    "prompt_injection"
+  ],
+  "max_length": 128,
+  "parity": {
+    "onnx_fp32": {
+      "max_abs_logit_diff": 1.2516975402832031e-05,
+      "argmax_agreement": 1.0
+    },
+    "onnx_int8": {
+      "max_abs_logit_diff": 2.640441656112671,
+      "argmax_agreement": 0.9986004198740378
+    },
+    "sizes_mb": {
+      "model.onnx": 91.0,
+      "model.int8.onnx": 23.1
+    }
+  },
+  "travel_threshold": 0.9736
+}

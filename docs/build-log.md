@@ -27,3 +27,11 @@ Found by running Lisbon, Kyoto and Paris requests end to end against Groq after 
 7. LangGraph warned that unregistered Pydantic types in checkpoints will be refused by a future version. All state, domain and LLM-call models are now registered with the checkpoint serializer.
 
 Remaining after these fixes, shown to the traveller at the approval step rather than hidden: opening-hour clashes found by the LLM critic when two repair rounds were not enough (Lisbon), and restaurants whose vegetarian options the critic could not confirm (Kyoto). Many sights are left without a price, which the budget reports as unpriced items.
+
+## 2026-12-02: guard classifier
+
+- The first dataset build showed injections averaging 1,457 characters against 58 for travel requests: the public jailbreak prompts are long. A classifier could learn "long means injection" and miss the attack that matters here, a short travel request with an instruction appended. Templated travel-wrapped injections were added (grouped by payload so none crosses splits) and injection recall is reported by length bucket. Short injections (under 200 characters) remain the weakest bucket for every model.
+- CLINC150 contributed 14,000 short assistant commands as off-topic examples against about 640 injections in train. It was sampled down to 4,000 to limit imbalance and CPU training time.
+- MLflow 3.18 refuses the file-system tracking store by default. Runs are tracked in a local SQLite backend (`mlruns/mlflow.db`) instead.
+- Dynamic int8 quantisation flipped 5 of 1,429 test predictions against PyTorch and missed 3 more test injections than fp32. Per-channel weight quantisation cut that to 2 flips and matched fp32 injection recall in every length bucket, at a quarter of the size (23 MB against 91 MB) and half the latency.
+- The first threshold rule capped the travel threshold at 0.5, so it could never trade false blocks for injection recall. The search now picks the strictest threshold (up to 0.99) that blocks at most 1% of travel requests on validation.
