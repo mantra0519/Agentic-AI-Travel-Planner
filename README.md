@@ -44,12 +44,10 @@ An agentic travel-planning application built with [LangGraph](https://langchain-
 
 ## Setup
 
-**Requirements:** Python 3.10+
+**Requirements:** [uv](https://docs.astral.sh/uv/). uv installs Python 3.12 and the locked dependencies.
 
 ```bash
-python -m venv venv
-source venv/Scripts/activate   # Windows Git Bash; use venv\Scripts\activate.bat on cmd
-pip install -r requirements.txt
+uv sync
 cp .env.example .env
 ```
 
@@ -60,11 +58,11 @@ Fill in `.env`. At minimum, set `MODEL_PROVIDER` (`openai` or `groq`) and the ma
 In two terminals:
 
 ```bash
-uvicorn main:app --reload --port 8000
+uv run uvicorn main:app --reload --port 8000
 ```
 
 ```bash
-streamlit run streamlit_app.py
+uv run streamlit run streamlit_app.py
 ```
 
 Then open the Streamlit URL it prints (default `http://localhost:8501`).
@@ -118,9 +116,8 @@ Streamlit needs a persistent connection and this agent can take real time per re
 ## Testing
 
 ```bash
-pip install -r requirements-dev.txt
-pytest
-ruff check .
+uv run pytest -q
+uv run ruff check
 ```
 
 ## Environment variables

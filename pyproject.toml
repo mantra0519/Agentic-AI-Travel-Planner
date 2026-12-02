@@ -1,15 +1,43 @@
 [project]
-name = "Agentic_AI_Travel_Planner"
-version = "0.1.0"
-description = "Add your description here"
+name = "travel-planner"
+version = "0.2.0"
+description = "Multi-agent travel planner with grounded retrieval, a fine-tuned input guard and an evaluation suite."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12,<3.13"
 dependencies = [
-    "pandas>=2.3.0",
+    "cachetools>=7.1,<8",
+    "fastapi>=0.139,<1",
+    "httpx>=0.28,<1",
+    "langchain>=1.3,<2",
+    "langchain-core>=1.4,<2",
+    "langchain-google-community[places]>=5.0,<6",
+    "langchain-groq>=1.1,<2",
+    "langchain-openai>=1.3,<2",
+    "langchain-tavily>=0.2.18,<0.3",
+    "langgraph>=1.2,<2",
+    "pydantic>=2.13,<3",
+    "pydantic-settings>=2.14,<3",
+    "python-dotenv>=1.0,<2",
+    "pyyaml>=6.0,<7",
+    "requests>=2.34,<3",
+    "slowapi>=0.1.10,<0.2",
+    "streamlit>=1.59,<2",
+    "tenacity>=9.1,<10",
+    "uvicorn>=0.51,<1",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=9.1,<10",
+    "pytest-mock>=3.15,<4",
+    "ruff>=0.15,<0.16",
+]
+
+[tool.uv]
+package = false
+
 [tool.ruff]
-exclude = ["notebook", "venv", ".venv"]
+extend-exclude = ["notebook", "venv"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
