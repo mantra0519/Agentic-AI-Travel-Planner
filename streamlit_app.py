@@ -17,7 +17,6 @@ st.set_page_config(
 
 
 def _get_setting(key: str, default: str = "") -> str:
-    """Read config from Streamlit secrets first (for deployed apps), falling back to env vars."""
     try:
         if key in st.secrets:
             return st.secrets[key]
@@ -29,8 +28,6 @@ def _get_setting(key: str, default: str = "") -> str:
 BACKEND_URL = _get_setting("BACKEND_URL", "http://localhost:8000")
 BACKEND_API_KEY = _get_setting("BACKEND_API_KEY", "")
 REQUEST_TIMEOUT_SECONDS = 120
-# Statuses that typically mean "the free-tier backend was asleep and Render's
-# gateway gave up before it finished waking" rather than a real app error.
 COLD_START_STATUS_CODES = {502, 503}
 
 
@@ -39,9 +36,7 @@ def _is_daily_cap_message(backend_detail: str) -> bool:
 
 
 def _friendly_error_message(status_code: int, backend_detail: str) -> str:
-    """Map backend error responses to messages a visitor actually understands."""
     if _is_daily_cap_message(backend_detail):
-        # Distinct from a plain rate limit - waiting a minute won't help here, only tomorrow will.
         return backend_detail
     if status_code == 429:
         return "You're sending requests a bit too fast - please wait about a minute and try again."
@@ -56,9 +51,6 @@ def _friendly_error_message(status_code: int, backend_detail: str) -> str:
 
 
 def _is_retryable_soon(status_code: int, backend_detail: str) -> bool:
-    """Whether a short wait + Retry click can plausibly fix this, vs. only time (a new day,
-    a human fixing config) can. The daily cap is the one case that looks retryable by status
-    code alone but isn't."""
     if _is_daily_cap_message(backend_detail):
         return False
     return status_code in COLD_START_STATUS_CODES or status_code == 429
@@ -71,8 +63,6 @@ if "backend_pinged" not in st.session_state:
 if "retry_question" not in st.session_state:
     st.session_state.retry_question = None
 
-# Best-effort wake-up ping, once per browser session - gives a sleeping free-tier
-# backend a head start before the visitor's first real question is ready to send.
 if not st.session_state.backend_pinged:
     st.session_state.backend_pinged = True
     with contextlib.suppress(requests.exceptions.RequestException):

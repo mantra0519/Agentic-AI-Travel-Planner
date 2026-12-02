@@ -1,16 +1,14 @@
-from langchain.tools import tool
+from langchain_core.tools import BaseTool, tool
 
 from utils.expense_calculator import Calculator
 
 
 class CalculatorTool:
-    def __init__(self):
+    def __init__(self) -> None:
         self.calculator = Calculator()
         self.calculator_tool_list = self._setup_tools()
 
-    def _setup_tools(self) -> list:
-        """Setup all tools for the calculator tool"""
-
+    def _setup_tools(self) -> list[BaseTool]:
         @tool
         def estimate_total_hotel_cost(price_per_night: float, total_days: int) -> float:
             """Calculate total hotel cost"""

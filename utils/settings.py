@@ -19,21 +19,15 @@ class Settings(BaseSettings):
 
     backend_api_key: str | None = None
     admin_api_key: str | None = None
-    # Requests authenticated with this key skip the rate limiter and daily cap
-    # (but not the concurrency limit - that protects live Groq capacity, not policy).
     dev_api_key: str | None = None
 
     allowed_origins: str = "http://localhost:8501"
     rate_limit_per_minute: int = 10
-    # Hard ceiling on LLM-invoking requests per day; None disables the cap.
     daily_request_cap: int | None = None
-    # How many agent runs may call the LLM at the same time, regardless of caller.
     max_concurrent_agent_runs: int = 2
     cache_ttl_seconds: int = 1800
     agent_timeout_seconds: int = 150
     llm_max_tokens: int = 1500
-    # How many recent (AI + tool-result) turns to keep in the agent's context,
-    # beyond the original question - bounds token growth across long tool loops.
     agent_history_window: int = 6
 
     @model_validator(mode="after")
@@ -56,5 +50,4 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
-    """Load settings once per process; fails fast on missing required config."""
     return Settings()

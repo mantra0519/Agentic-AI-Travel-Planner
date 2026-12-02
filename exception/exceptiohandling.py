@@ -5,13 +5,9 @@ from logger.logging import logger, request_id_var
 
 
 class TravelPlannerException(Exception):
-    """Application-level error with a client-safe message and HTTP status code.
-
-    The original cause (if any) is logged in full server-side but never sent
-    to the client, so internal details never leak through API responses.
-    """
-
-    def __init__(self, message: str, status_code: int = 500, *, cause: Exception | None = None):
+    def __init__(
+        self, message: str, status_code: int = 500, *, cause: Exception | None = None
+    ) -> None:
         super().__init__(message)
         self.message = message
         self.status_code = status_code

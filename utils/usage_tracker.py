@@ -1,6 +1,7 @@
 import os
 import sqlite3
 import threading
+from typing import Any
 
 DB_PATH = os.getenv("USAGE_DB_PATH", "data/usage.db")
 
@@ -40,7 +41,6 @@ def log_request(
     saved_filename: str | None = None,
     error: str | None = None,
 ) -> None:
-    """Best-effort usage log; never raises into the request path."""
     truncated_question = (question or "")[:200]
     params = (request_id, truncated_question, status, latency_ms, saved_filename, error)
     insert_sql = """
@@ -61,8 +61,6 @@ def log_request(
 
 
 def count_llm_requests_today() -> int:
-    """Count today's requests that actually reached the LLM (success or error,
-    but not requests rejected before invocation) - used for the daily cap."""
     _init_db()
     with sqlite3.connect(DB_PATH) as conn:
         row = conn.execute(
@@ -72,7 +70,7 @@ def count_llm_requests_today() -> int:
     return row[0]
 
 
-def get_stats() -> dict:
+def get_stats() -> dict[str, Any]:
     _init_db()
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row

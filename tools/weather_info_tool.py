@@ -1,34 +1,41 @@
 import os
 
 from dotenv import load_dotenv
-from langchain.tools import tool
+from langchain_core.tools import BaseTool, tool
 
 from utils.cache import ttl_cache
 from utils.settings import get_settings
 from utils.weather_info import WeatherForecastTool
 
 
+def format_forecast(city: str, forecast_data: dict) -> str:
+    lines = [
+        f"{item['dt_txt'].split(' ')[0]}: {item['main']['temp']} degree celcius , "
+        f"{item['weather'][0]['description']}"
+        for item in forecast_data["list"]
+    ]
+    return f"Weather forecast for {city}:\n" + "\n".join(lines)
+
+
 class WeatherInfoTool:
-    def __init__(self):
+    def __init__(self) -> None:
         load_dotenv()
         self.api_key = os.environ.get("OPENWEATHERMAP_API_KEY")
         self.weather_service = WeatherForecastTool(self.api_key)
         self.cache_ttl = get_settings().cache_ttl_seconds
         self.weather_tool_list = self._setup_tools()
 
-    def _setup_tools(self) -> list:
-        """Setup all tools for the weather forecast tool"""
-
+    def _setup_tools(self) -> list[BaseTool]:
         @tool
         @ttl_cache(ttl=self.cache_ttl)
         def get_current_weather(city: str) -> str:
             """Get current weather for a city"""
             weather_data = self.weather_service.get_current_weather(city)
-            if weather_data:
-                temp = weather_data.get("main", {}).get("temp", "N/A")
-                desc = weather_data.get("weather", [{}])[0].get("description", "N/A")
-                return f"Current weather in {city}: {temp}°C, {desc}"
-            return f"Could not fetch weather for {city}"
+            if not weather_data:
+                return f"Could not fetch weather for {city}"
+            temp = weather_data.get("main", {}).get("temp", "N/A")
+            desc = weather_data.get("weather", [{}])[0].get("description", "N/A")
+            return f"Current weather in {city}: {temp}°C, {desc}"
 
         @tool
         @ttl_cache(ttl=self.cache_ttl)
@@ -36,14 +43,7 @@ class WeatherInfoTool:
             """Get weather forecast for a city"""
             forecast_data = self.weather_service.get_forecast_weather(city)
             if forecast_data and "list" in forecast_data:
-                forecast_summary = []
-                for i in range(len(forecast_data["list"])):
-                    item = forecast_data["list"][i]
-                    date = item["dt_txt"].split(" ")[0]
-                    temp = item["main"]["temp"]
-                    desc = item["weather"][0]["description"]
-                    forecast_summary.append(f"{date}: {temp} degree celcius , {desc}")
-                return f"Weather forecast for {city}:\n" + "\n".join(forecast_summary)
+                return format_forecast(city, forecast_data)
             return f"Could not fetch forecast for {city}"
 
         return [get_current_weather, get_weather_forecast]

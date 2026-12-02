@@ -10,7 +10,6 @@ SECRET_KEY = "super-secret-appid-value"
 
 
 def _formatted_traceback(exc: BaseException) -> str:
-    """What a real `logger.exception(...)` call would actually print."""
     return "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
 
 

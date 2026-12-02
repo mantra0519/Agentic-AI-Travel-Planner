@@ -1,5 +1,7 @@
-from langchain_core.messages import AIMessage
-from langgraph.graph import END, START, MessagesState, StateGraph
+from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.tools import BaseTool
+from langgraph.graph import START, MessagesState, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
 from prompt_library.prompt import SYSTEM_PROMPT
@@ -11,79 +13,53 @@ from utils.model_loader import ModelLoader
 from utils.settings import get_settings
 
 
+def build_tools() -> list[BaseTool]:
+    return [
+        *WeatherInfoTool().weather_tool_list,
+        *PlaceSearchTool().place_search_tool_list,
+        *CalculatorTool().calculator_tool_list,
+        *CurrencyConverterTool().currency_converter_tool_list,
+    ]
+
+
+def group_into_turns(messages: list[BaseMessage]) -> list[list[BaseMessage]]:
+    turns: list[list[BaseMessage]] = []
+    for message in messages:
+        if isinstance(message, AIMessage) or not turns:
+            turns.append([message])
+        else:
+            turns[-1].append(message)
+    return turns
+
+
 class GraphBuilder:
-    def __init__(self, model_provider: str = "openai"):
-        self.model_loader = ModelLoader(model_provider=model_provider)
-        self.llm = self.model_loader.load_llm()
-
-        self.tools = []
-
-        self.weather_tools = WeatherInfoTool()
-        self.place_search_tools = PlaceSearchTool()
-        self.calculator_tools = CalculatorTool()
-        self.currency_converter_tools = CurrencyConverterTool()
-
-        self.tools.extend(
-            [
-                *self.weather_tools.weather_tool_list,
-                *self.place_search_tools.place_search_tool_list,
-                *self.calculator_tools.calculator_tool_list,
-                *self.currency_converter_tools.currency_converter_tool_list,
-            ]
-        )
-
+    def __init__(self, model_provider: str = "openai") -> None:
+        self.llm = ModelLoader(model_provider=model_provider).load_llm()
+        self.tools = build_tools()
         self.llm_with_tools = self.llm.bind_tools(tools=self.tools)
-
-        self.graph = None
-
         self.system_prompt = SYSTEM_PROMPT
 
-    def agent_function(self, state: MessagesState):
-        """Main agent function"""
-        user_question = state["messages"]
-        trimmed_history = self._trim_history(user_question)
-        input_question = [self.system_prompt, *trimmed_history]
-        response = self.llm_with_tools.invoke(input_question)
+    def agent_function(self, state: MessagesState) -> dict[str, list[BaseMessage]]:
+        history = self._trim_history(state["messages"])
+        response = self.llm_with_tools.invoke([self.system_prompt, *history])
         return {"messages": [response]}
 
-    def _trim_history(self, messages: list) -> list:
-        """Cap how much tool-call history gets resent to the LLM each turn.
-
-        Every turn resends the full conversation, so a long tool-calling loop
-        grows tokens fast. Groups messages into (AIMessage + its ToolMessage
-        results) turns and keeps only the most recent N, always preserving the
-        original question so the model never loses the actual ask. Grouping
-        (rather than a raw message-count cutoff) avoids ever splitting a tool
-        call from its result, which providers reject as an invalid sequence.
-        """
+    def _trim_history(self, messages: list[BaseMessage]) -> list[BaseMessage]:
         if not messages:
             return messages
-
-        first_message, rest = messages[0], messages[1:]
+        question, rest = messages[0], messages[1:]
         window = get_settings().agent_history_window
+        kept = group_into_turns(rest)[-window:]
+        return [question, *(message for turn in kept for message in turn)]
 
-        turns: list[list] = []
-        for msg in rest:
-            if isinstance(msg, AIMessage):
-                turns.append([msg])
-            elif turns:
-                turns[-1].append(msg)
-            else:
-                turns.append([msg])
+    def build_graph(self) -> CompiledStateGraph:
+        graph = StateGraph(MessagesState)
+        graph.add_node("agent", self.agent_function)
+        graph.add_node("tools", ToolNode(tools=self.tools))
+        graph.add_edge(START, "agent")
+        graph.add_conditional_edges("agent", tools_condition)
+        graph.add_edge("tools", "agent")
+        return graph.compile()
 
-        kept = turns[-window:] if len(turns) > window else turns
-        return [first_message] + [msg for turn in kept for msg in turn]
-
-    def build_graph(self):
-        graph_builder = StateGraph(MessagesState)
-        graph_builder.add_node("agent", self.agent_function)
-        graph_builder.add_node("tools", ToolNode(tools=self.tools))
-        graph_builder.add_edge(START, "agent")
-        graph_builder.add_conditional_edges("agent", tools_condition)
-        graph_builder.add_edge("tools", "agent")
-        graph_builder.add_edge("agent", END)
-        self.graph = graph_builder.compile()
-        return self.graph
-
-    def __call__(self):
+    def __call__(self) -> CompiledStateGraph:
         return self.build_graph()

@@ -3,12 +3,16 @@ import re
 import secrets
 import time
 import uuid
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from typing import Any
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Request, Security
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import Response
 from fastapi.security import APIKeyHeader
+from langgraph.graph.state import CompiledStateGraph
 from pydantic import BaseModel, Field, field_validator
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -32,24 +36,18 @@ settings = get_settings()
 
 limiter = Limiter(key_func=get_remote_address)
 
-# Caps how many agent runs may call the LLM at the same time, regardless of
-# caller - protects Groq's shared token-per-minute budget from concurrent
-# requests colliding on it. Applies even to dev-key requests; it's physics,
-# not policy.
 _agent_semaphore = asyncio.Semaphore(settings.max_concurrent_agent_runs)
 _AGENT_SLOT_WAIT_SECONDS = 20
 
 
 def _is_dev_request(request: Request) -> bool:
-    """Requests authenticated with DEV_API_KEY skip rate limiting and the daily
-    cap - both are abuse/cost policy, not real-time capacity constraints."""
     if not settings.dev_api_key:
         return False
     return request.headers.get("X-API-Key") == settings.dev_api_key
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.info("Starting up: building agent graph (provider=%s)", settings.model_provider)
     graph_builder = GraphBuilder(model_provider=settings.model_provider)
     app.state.react_app = graph_builder()
@@ -88,7 +86,9 @@ app.add_middleware(
 
 
 @app.middleware("http")
-async def add_request_id(request: Request, call_next):
+async def add_request_id(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
     request_id = str(uuid.uuid4())
     token = request_id_var.set(request_id)
     try:
@@ -123,10 +123,9 @@ async def verify_admin_key(api_key: str | None = Security(api_key_header)) -> No
         raise TravelPlannerException("Invalid or missing admin API key.", status_code=401)
 
 
-def _invoke_agent_with_retry(react_app, messages: dict, attempts: int = 2):
-    """Groq's tool-calling models occasionally finish with an empty final message
-    (or reject the request outright) on a given attempt; retrying once resolves
-    most cases without surfacing a blank plan to the user."""
+def _invoke_agent_with_retry(
+    react_app: CompiledStateGraph, messages: dict[str, Any], attempts: int = 2
+) -> Any:
     last_exc: Exception | None = None
     for attempt in range(attempts):
         try:
@@ -137,8 +136,6 @@ def _invoke_agent_with_retry(react_app, messages: dict, attempts: int = 2):
                 "Agent invocation failed on attempt %d/%d: %s", attempt + 1, attempts, exc
             )
             if attempt < attempts - 1:
-                # An immediate retry after a rate-limit error just fails again; give the
-                # token bucket a moment to refill before trying once more.
                 is_rate_limited = "rate_limit" in str(exc).lower() or " 429" in str(exc)
                 time.sleep(5 if is_rate_limited else 1)
             continue
@@ -163,13 +160,9 @@ _LEAKED_TOOL_CALL_PATTERN = re.compile(r"<function=\w+>.*?</function>\s*", re.DO
 
 
 def _strip_leaked_tool_call_syntax(text: str) -> str:
-    """Some models occasionally leak their native tool-calling syntax as plain
-    text instead of actually invoking the tool. Strip it defensively so it
-    never reaches the user, regardless of whether the prompt guard holds."""
     if "<function=" not in text:
         return text
     cleaned = _LEAKED_TOOL_CALL_PATTERN.sub("", text)
-    # Collapse now-empty bullet lines left behind (e.g. "* \n") and excess blank lines.
     cleaned = re.sub(r"^[ \t]*[-*][ \t]*$\n?", "", cleaned, flags=re.MULTILINE)
     cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
     return cleaned.strip()
@@ -188,12 +181,12 @@ class QueryRequest(BaseModel):
 
 
 @app.get("/health")
-async def health():
+async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
 @app.get("/admin/stats")
-async def admin_stats(_: None = Depends(verify_admin_key)):
+async def admin_stats(_: None = Depends(verify_admin_key)) -> dict[str, Any]:
     return usage_tracker.get_stats()
 
 
@@ -203,7 +196,7 @@ async def query_travel_agent(
     request: Request,
     query: QueryRequest,
     _: None = Depends(verify_api_key),
-):
+) -> dict[str, Any]:
     request_id = request_id_var.get()
     start = time.perf_counter()
 

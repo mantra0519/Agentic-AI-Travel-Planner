@@ -43,7 +43,6 @@ def test_trim_history_drops_oldest_turns_but_keeps_original_question():
         del os.environ["AGENT_HISTORY_WINDOW"]
         get_settings.cache_clear()
 
-    # Original question always survives, and only the last `window` turns remain.
     assert trimmed[0] == messages[0]
     assert trimmed[-1] == messages[-1]
     assert len(trimmed) < len(messages)
