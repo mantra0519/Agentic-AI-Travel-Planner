@@ -1,5 +1,4 @@
 import asyncio
-import re
 import secrets
 import time
 import uuid
@@ -12,20 +11,27 @@ from fastapi import Depends, FastAPI, Request, Security
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from fastapi.security import APIKeyHeader
-from langgraph.graph.state import CompiledStateGraph
 from pydantic import BaseModel, Field, field_validator
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 from slowapi.util import get_remote_address
 
-from travel_planner.agents.react import GraphBuilder
+from travel_planner.agents.nodes.review import ReviewDecision
 from travel_planner.api.errors import (
     TravelPlannerException,
     travel_planner_exception_handler,
     unhandled_exception_handler,
 )
 from travel_planner.api.export import save_document
+from travel_planner.api.plans import (
+    PlanConflictError,
+    PlanFailedError,
+    PlanNotFoundError,
+    PlanService,
+    PlanView,
+)
+from travel_planner.api.wiring import build_plan_service
 from travel_planner.core.log import logger, request_id_var
 from travel_planner.core.settings import get_settings
 from travel_planner.guard.keywords import contains_prompt_injection
@@ -33,11 +39,10 @@ from travel_planner.observability import usage as usage_tracker
 
 load_dotenv()
 settings = get_settings()
-
 limiter = Limiter(key_func=get_remote_address)
-
+RATE_LIMIT = f"{settings.rate_limit_per_minute}/minute"
+AGENT_SLOT_WAIT_SECONDS = 20
 _agent_semaphore = asyncio.Semaphore(settings.max_concurrent_agent_runs)
-_AGENT_SLOT_WAIT_SECONDS = 20
 
 
 def _is_dev_request(request: Request) -> bool:
@@ -48,23 +53,12 @@ def _is_dev_request(request: Request) -> bool:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    logger.info("Starting up: building agent graph (provider=%s)", settings.model_provider)
-    graph_builder = GraphBuilder(model_provider=settings.model_provider)
-    app.state.react_app = graph_builder()
-
-    try:
-        png_graph = app.state.react_app.get_graph().draw_mermaid_png()
-        with open("my_graph.png", "wb") as f:
-            f.write(png_graph)
-        logger.info("Graph diagram saved as my_graph.png")
-    except Exception:
-        logger.warning("Could not render graph diagram (non-fatal)", exc_info=True)
-
+    logger.info("Starting up: building plan graph (provider=%s)", settings.model_provider)
+    app.state.plans = build_plan_service(settings)
     if not settings.backend_api_key:
-        logger.warning("BACKEND_API_KEY is not set - /query is running with auth DISABLED.")
+        logger.warning("BACKEND_API_KEY is not set - planning endpoints run with auth DISABLED.")
     if not settings.admin_api_key:
         logger.warning("ADMIN_API_KEY is not set - /admin/stats is DISABLED.")
-
     yield
     logger.info("Shutting down.")
 
@@ -75,7 +69,6 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 app.add_exception_handler(TravelPlannerException, travel_planner_exception_handler)
 app.add_exception_handler(Exception, unhandled_exception_handler)
 app.add_middleware(SlowAPIMiddleware)
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.allowed_origins_list,
@@ -123,51 +116,6 @@ async def verify_admin_key(api_key: str | None = Security(api_key_header)) -> No
         raise TravelPlannerException("Invalid or missing admin API key.", status_code=401)
 
 
-def _invoke_agent_with_retry(
-    react_app: CompiledStateGraph, messages: dict[str, Any], attempts: int = 2
-) -> Any:
-    last_exc: Exception | None = None
-    for attempt in range(attempts):
-        try:
-            output = react_app.invoke(messages)
-        except Exception as exc:
-            last_exc = exc
-            logger.warning(
-                "Agent invocation failed on attempt %d/%d: %s", attempt + 1, attempts, exc
-            )
-            if attempt < attempts - 1:
-                is_rate_limited = "rate_limit" in str(exc).lower() or " 429" in str(exc)
-                time.sleep(5 if is_rate_limited else 1)
-            continue
-
-        if isinstance(output, dict) and "messages" in output:
-            content = output["messages"][-1].content
-        else:
-            content = str(output)
-
-        if content and content.strip():
-            return output
-
-        last_exc = RuntimeError("Agent returned an empty response")
-        logger.warning("Agent returned empty content on attempt %d/%d", attempt + 1, attempts)
-        if attempt < attempts - 1:
-            time.sleep(1)
-
-    raise last_exc
-
-
-_LEAKED_TOOL_CALL_PATTERN = re.compile(r"<function=\w+>.*?</function>\s*", re.DOTALL)
-
-
-def _strip_leaked_tool_call_syntax(text: str) -> str:
-    if "<function=" not in text:
-        return text
-    cleaned = _LEAKED_TOOL_CALL_PATTERN.sub("", text)
-    cleaned = re.sub(r"^[ \t]*[-*][ \t]*$\n?", "", cleaned, flags=re.MULTILINE)
-    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
-    return cleaned.strip()
-
-
 class QueryRequest(BaseModel):
     question: str = Field(..., min_length=3, max_length=500)
 
@@ -180,6 +128,98 @@ class QueryRequest(BaseModel):
         return value
 
 
+class EditRequest(BaseModel):
+    instructions: str = Field(..., min_length=3, max_length=500)
+
+
+def plans(request: Request) -> PlanService:
+    return request.app.state.plans
+
+
+def elapsed_ms(start: float) -> int:
+    return int((time.perf_counter() - start) * 1000)
+
+
+def reject_injection(text: str, start: float) -> None:
+    if not contains_prompt_injection(text):
+        return
+    usage_tracker.log_request(
+        request_id=request_id_var.get(),
+        question=text,
+        status="rejected",
+        latency_ms=elapsed_ms(start),
+        error="prompt injection heuristic triggered",
+    )
+    raise TravelPlannerException("This question could not be processed.", status_code=400)
+
+
+def enforce_daily_cap(request: Request) -> None:
+    if (
+        settings.daily_request_cap is not None
+        and not _is_dev_request(request)
+        and usage_tracker.count_llm_requests_today() >= settings.daily_request_cap
+    ):
+        raise TravelPlannerException(
+            "Daily capacity reached - please try again tomorrow.", status_code=429
+        )
+
+
+async def run_in_slot[T](func: Callable[..., T], *args: Any) -> T:
+    try:
+        await asyncio.wait_for(_agent_semaphore.acquire(), timeout=AGENT_SLOT_WAIT_SECONDS)
+    except TimeoutError as exc:
+        raise TravelPlannerException(
+            "The travel planner is busy right now, please try again in a moment.",
+            status_code=503,
+            cause=exc,
+        ) from exc
+    try:
+        loop = asyncio.get_running_loop()
+        return await asyncio.wait_for(
+            loop.run_in_executor(None, func, *args), timeout=settings.agent_timeout_seconds
+        )
+    except TimeoutError as exc:
+        raise TravelPlannerException(
+            "The travel agent took too long to respond. Please try again.",
+            status_code=504,
+            cause=exc,
+        ) from exc
+    except PlanNotFoundError as exc:
+        raise TravelPlannerException("Plan not found.", status_code=404) from exc
+    except PlanConflictError as exc:
+        message = "This plan is not awaiting approval."
+        raise TravelPlannerException(message, status_code=409) from exc
+    except PlanFailedError as exc:
+        message = f"Planning failed. Plan id {exc.plan_id} keeps the partial state."
+        raise TravelPlannerException(message, status_code=502, cause=exc) from exc
+    finally:
+        _agent_semaphore.release()
+
+
+async def tracked[T](question: str, start: float, work: Awaitable[T]) -> T:
+    try:
+        result = await work
+    except TravelPlannerException as exc:
+        log_outcome(question, start, "error", error=exc.message)
+        raise
+    except Exception as exc:
+        log_outcome(question, start, "error", error=str(exc))
+        raise TravelPlannerException(
+            "Failed to generate travel plan.", status_code=500, cause=exc
+        ) from exc
+    return result
+
+
+def log_outcome(question: str, start: float, status: str, **extra: Any) -> None:
+    usage_tracker.log_request(
+        request_id=request_id_var.get(),
+        question=question,
+        status=status,
+        latency_ms=elapsed_ms(start),
+        **extra,
+    )
+
+
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
@@ -190,102 +230,78 @@ async def admin_stats(_: None = Depends(verify_admin_key)) -> dict[str, Any]:
     return usage_tracker.get_stats()
 
 
-@app.post("/query")
-@limiter.limit(f"{settings.rate_limit_per_minute}/minute", exempt_when=_is_dev_request)
-async def query_travel_agent(
-    request: Request,
-    query: QueryRequest,
-    _: None = Depends(verify_api_key),
-) -> dict[str, Any]:
-    request_id = request_id_var.get()
+@app.post("/plans", status_code=201)
+@limiter.limit(RATE_LIMIT, exempt_when=_is_dev_request)
+async def create_plan(
+    request: Request, query: QueryRequest, _: None = Depends(verify_api_key)
+) -> PlanView:
     start = time.perf_counter()
+    reject_injection(query.question, start)
+    enforce_daily_cap(request)
+    view = await tracked(query.question, start, run_in_slot(plans(request).start, query.question))
+    log_outcome(query.question, start, "success")
+    return view
 
-    if contains_prompt_injection(query.question):
-        usage_tracker.log_request(
-            request_id=request_id,
-            question=query.question,
-            status="rejected",
-            latency_ms=int((time.perf_counter() - start) * 1000),
-            error="prompt injection heuristic triggered",
-        )
-        raise TravelPlannerException("This question could not be processed.", status_code=400)
 
-    if (
-        settings.daily_request_cap is not None
-        and not _is_dev_request(request)
-        and usage_tracker.count_llm_requests_today() >= settings.daily_request_cap
-    ):
-        raise TravelPlannerException(
-            "Daily capacity reached - please try again tomorrow.", status_code=429
-        )
-
+@app.get("/plans/{plan_id}")
+async def get_plan(request: Request, plan_id: str, _: None = Depends(verify_api_key)) -> PlanView:
     try:
-        messages = {"messages": [query.question]}
-        loop = asyncio.get_running_loop()
+        return plans(request).get(plan_id)
+    except PlanNotFoundError as exc:
+        raise TravelPlannerException("Plan not found.", status_code=404) from exc
 
-        try:
-            await asyncio.wait_for(_agent_semaphore.acquire(), timeout=_AGENT_SLOT_WAIT_SECONDS)
-        except TimeoutError as exc:
-            raise TravelPlannerException(
-                "The travel planner is busy right now, please try again in a moment.",
-                status_code=503,
-                cause=exc,
-            ) from exc
 
-        try:
-            try:
-                output = await asyncio.wait_for(
-                    loop.run_in_executor(
-                        None, _invoke_agent_with_retry, request.app.state.react_app, messages
-                    ),
-                    timeout=settings.agent_timeout_seconds,
-                )
-            except TimeoutError as exc:
-                raise TravelPlannerException(
-                    "The travel agent took too long to respond. Please try again.",
-                    status_code=504,
-                    cause=exc,
-                ) from exc
-        finally:
-            _agent_semaphore.release()
+@app.post("/plans/{plan_id}/approve")
+@limiter.limit(RATE_LIMIT, exempt_when=_is_dev_request)
+async def approve_plan(
+    request: Request, plan_id: str, _: None = Depends(verify_api_key)
+) -> PlanView:
+    decision = ReviewDecision(action="approve")
+    view = await run_in_slot(plans(request).decide, plan_id, decision)
+    if view.status == "approved" and view.markdown:
+        save_document(view.markdown)
+    return view
 
-        if isinstance(output, dict) and "messages" in output:
-            final_output = output["messages"][-1].content
-        else:
-            final_output = str(output)
 
-        final_output = _strip_leaked_tool_call_syntax(final_output)
+@app.post("/plans/{plan_id}/edit")
+@limiter.limit(RATE_LIMIT, exempt_when=_is_dev_request)
+async def edit_plan(
+    request: Request, plan_id: str, edit: EditRequest, _: None = Depends(verify_api_key)
+) -> PlanView:
+    start = time.perf_counter()
+    reject_injection(edit.instructions, start)
+    enforce_daily_cap(request)
+    decision = ReviewDecision(action="edit", instructions=edit.instructions)
+    work = run_in_slot(plans(request).decide, plan_id, decision)
+    view = await tracked(edit.instructions, start, work)
+    log_outcome(edit.instructions, start, "success")
+    return view
 
-        saved_path = save_document(final_output)
-        latency_ms = int((time.perf_counter() - start) * 1000)
 
-        usage_tracker.log_request(
-            request_id=request_id,
-            question=query.question,
-            status="success",
-            latency_ms=latency_ms,
-            saved_filename=saved_path,
-        )
+def plan_and_approve(service: PlanService, question: str) -> PlanView:
+    view = service.start(question)
+    if view.status == "awaiting_approval":
+        view = service.decide(view.plan_id, ReviewDecision(action="approve"))
+    return view
 
-        return {"answer": final_output, "saved_as": saved_path, "request_id": request_id}
 
-    except TravelPlannerException as exc:
-        usage_tracker.log_request(
-            request_id=request_id,
-            question=query.question,
-            status="error",
-            latency_ms=int((time.perf_counter() - start) * 1000),
-            error=exc.message,
-        )
-        raise
-    except Exception as exc:
-        usage_tracker.log_request(
-            request_id=request_id,
-            question=query.question,
-            status="error",
-            latency_ms=int((time.perf_counter() - start) * 1000),
-            error=str(exc),
-        )
-        raise TravelPlannerException(
-            "Failed to generate travel plan.", status_code=500, cause=exc
-        ) from exc
+@app.post("/query")
+@limiter.limit(RATE_LIMIT, exempt_when=_is_dev_request)
+async def query_travel_agent(
+    request: Request, query: QueryRequest, _: None = Depends(verify_api_key)
+) -> dict[str, Any]:
+    start = time.perf_counter()
+    reject_injection(query.question, start)
+    enforce_daily_cap(request)
+    work = run_in_slot(plan_and_approve, plans(request), query.question)
+    view = await tracked(query.question, start, work)
+    saved_path = save_document(view.markdown) if view.itinerary else None
+    log_outcome(query.question, start, "success", saved_filename=saved_path)
+    return {
+        "answer": view.markdown,
+        "saved_as": saved_path,
+        "request_id": request_id_var.get(),
+        "plan_id": view.plan_id,
+        "status": view.status,
+        "itinerary": view.itinerary.model_dump(mode="json") if view.itinerary else None,
+    }

@@ -1,12 +1,19 @@
 from datetime import date, time
 from decimal import Decimal
 from enum import StrEnum
-from typing import Literal, Self
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, WithJsonSchema, field_validator, model_validator
 
 from travel_planner.domain.money import CurrencyCode, Money
 from travel_planner.domain.trip import TripRequest
+
+ClockTime = Annotated[
+    time,
+    WithJsonSchema(
+        {"type": "string", "pattern": r"^([01]\d|2[0-3]):[0-5]\d$", "description": "24-hour HH:MM"}
+    ),
+]
 
 
 class SourceKind(StrEnum):
@@ -32,7 +39,7 @@ class Source(BaseModel):
 
 
 class ItemDraft(BaseModel):
-    start_time: time
+    start_time: ClockTime
     place: str = Field(min_length=1, max_length=120)
     category: Category
     description: str = Field(default="", max_length=300)

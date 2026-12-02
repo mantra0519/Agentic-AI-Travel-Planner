@@ -2,28 +2,17 @@ from typing import Any
 
 from langchain_google_community import GooglePlacesAPIWrapper, GooglePlacesTool
 from langchain_tavily import TavilySearch
+from pydantic import BaseModel
+
+from travel_planner.core.log import logger
+
+GOOGLE_EMPTY_MARKER = "did not find any places"
 
 
-class GooglePlaceSearchTool:
-    def __init__(self, api_key: str) -> None:
-        self.places_wrapper = GooglePlacesAPIWrapper(gplaces_api_key=api_key)
-        self.places_tool = GooglePlacesTool(api_wrapper=self.places_wrapper)
-
-    def google_search_attractions(self, place: str) -> str:
-        return self.places_tool.run(f"top attractive places in and around {place}")
-
-    def google_search_restaurants(self, place: str) -> str:
-        return self.places_tool.run(
-            f"what are the top 10 restaurants and eateries in and around {place}?"
-        )
-
-    def google_search_activity(self, place: str) -> str:
-        return self.places_tool.run(f"Activities in and around {place}")
-
-    def google_search_transportation(self, place: str) -> str:
-        return self.places_tool.run(
-            f"What are the different modes of transportations available in {place}"
-        )
+class SearchResult(BaseModel):
+    query: str
+    provider: str
+    text: str
 
 
 def tavily_answer(query: str) -> Any:
@@ -33,17 +22,28 @@ def tavily_answer(query: str) -> Any:
     return result
 
 
-class TavilyPlaceSearchTool:
-    def tavily_search_attractions(self, place: str) -> Any:
-        return tavily_answer(f"top attractive places in and around {place}")
-
-    def tavily_search_restaurants(self, place: str) -> Any:
-        return tavily_answer(f"what are the top 10 restaurants and eateries in and around {place}.")
-
-    def tavily_search_activity(self, place: str) -> Any:
-        return tavily_answer(f"activities in and around {place}")
-
-    def tavily_search_transportation(self, place: str) -> Any:
-        return tavily_answer(
-            f"What are the different modes of transportations available in {place}"
+class PlaceSearch:
+    def __init__(self, google_api_key: str | None) -> None:
+        self.google = (
+            GooglePlacesTool(api_wrapper=GooglePlacesAPIWrapper(gplaces_api_key=google_api_key))
+            if google_api_key
+            else None
         )
+
+    def _google(self, query: str) -> str | None:
+        if self.google is None:
+            return None
+        try:
+            result = self.google.run(query)
+        except Exception as exc:
+            logger.warning("Google Places failed for %r: %s", query, exc)
+            return None
+        if not result or GOOGLE_EMPTY_MARKER in result:
+            return None
+        return result
+
+    def search(self, query: str) -> SearchResult:
+        google_result = self._google(query)
+        if google_result:
+            return SearchResult(query=query, provider="google_places", text=google_result)
+        return SearchResult(query=query, provider="tavily", text=str(tavily_answer(query)))

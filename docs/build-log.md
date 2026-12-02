@@ -1,0 +1,29 @@
+# Build log
+
+Problems found while building, how they were found, and what changed. Newest last.
+
+## 2026-12-02: baseline
+
+- `llama-3.3-70b-versatile` returned 404 for the project's Groq key. Switched to `openai/gpt-oss-120b`, the largest tool-calling model left on the free tier.
+- The single ReAct agent produced no complete itinerary for four planning requests: three were cut off by the 1500-token output cap (reasoning tokens count against it) and one hit the 8,000 tokens-per-minute limit on both attempts. Details in `evals/baseline/SUMMARY.md`.
+- The model's stated Lisbon total (€1,040) did not match its own table (€1,000). This is why totals are now computed in code.
+
+## 2026-12-02: tool bugs carried over from the original code
+
+- Current weather was requested without `units=metric`, so Kelvin values were labelled °C.
+- The "forecast" asked for 10 three-hour slots, which is 30 hours, not days.
+- Place search returned `None` when Google Places had no result instead of falling back to web search.
+
+## 2026-12-02: multi-agent graph, first live runs
+
+Found by running Lisbon, Kyoto and Paris requests end to end against Groq after the fake-LLM tests passed.
+
+1. Groq validates structured output server-side. Pydantic's `time` type becomes JSON-schema `format: time`, which Groq reads as strict `HH:MM:SS`, so every `"14:00"` was rejected with HTTP 400 before reaching the parser. The LLM-facing schema now declares a plain `HH:MM` string with a pattern; Pydantic parses it into `time`.
+2. The provider's 400 (`tool_use_failed`) is an exception, not a parse result, so the retry-with-feedback path never ran. Schema rejections are now retried once with the error text.
+3. With function calling, long planner outputs came back as invalid JSON ("Failed to parse tool call arguments as JSON"), and lists arrived as `null`. Switching structured output to `json_schema` with `strict` (constrained decoding on Groq) removed both. Function calling stays available through `STRUCTURED_OUTPUT_METHOD`.
+4. The researcher often made one search and the logistics agent skipped transport. Every itinerary item then cited the same attractions search, including restaurants, and nothing included accommodation. Fixes: required searches (attractions, restaurants, accommodation; weather, transport) are added in code when the model skips them; a grounding check requires the place name, or a distinctive word from it, to appear in the cited evidence; multi-day trips must include lodging.
+5. That grounding check flagged "Kyoto Hostel Hub" as too generic: after removing the destination name and generic words only "Hub" was left, below the word-length cutoff. A full-name match against the evidence now runs first.
+6. The 5-day Kyoto plan kept coming back with 3 or 4 days, even after two repair rounds and an explicit day count in the prompt. At `reasoning_effort=medium` the output hit the 6,000-token limit instead. The planner now writes at most three days per call and is told which places earlier chunks used; day numbers are assigned in code. After this change Kyoto returned all five days.
+7. LangGraph warned that unregistered Pydantic types in checkpoints will be refused by a future version. All state, domain and LLM-call models are now registered with the checkpoint serializer.
+
+Remaining after these fixes, shown to the traveller at the approval step rather than hidden: opening-hour clashes found by the LLM critic when two repair rounds were not enough (Lisbon), and restaurants whose vegetarian options the critic could not confirm (Kyoto). Many sights are left without a price, which the budget reports as unpriced items.

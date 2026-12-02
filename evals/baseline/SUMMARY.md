@@ -1,8 +1,8 @@
 # Baseline: single ReAct agent, before the rebuild
 
-Recorded 2026-12-02 against commit `6c54ae4`. The code is unchanged from `e07b8db` except for the Groq model name. `llama-3.3-70b-versatile` returns 404 for this key, so the baseline uses `openai/gpt-oss-120b`. Groq free tier, `LLM_MAX_TOKENS=1500`. Raw data is in `results.json`. Each plan is the agent's final message, saved as `<request_id>.md`.
+Recorded 2026-12-02 against commit `6129ff6` (recorded as `6c54ae4` in `results.json`, before the history was rewritten). The code is unchanged from `e07b8db` except for the Groq model name. `llama-3.3-70b-versatile` returns 404 for this key, so the baseline uses `openai/gpt-oss-120b`. Groq free tier, `LLM_MAX_TOKENS=1500`. Raw data is in `results.json`. Each plan is the agent's final message, saved as `<request_id>.md`.
 
-Re-run: `uv run python evals/baseline/run_baseline.py`. Re-run selected requests and append them as new attempts: `--only <request_id> ...`.
+The script that produced it, `evals/baseline/run_baseline.py`, lives in commit `9f945c5`; the single-agent code it drives was removed when the multi-agent graph replaced it. To re-run: `git worktree add ../baseline 9f945c5`, then `uv run python evals/baseline/run_baseline.py` inside that worktree (`--only <request_id> ...` appends new attempts).
 
 ## Results
 

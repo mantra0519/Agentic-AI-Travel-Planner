@@ -10,6 +10,8 @@ TEST_ENV = {
     "USAGE_DB_PATH": "data/test_usage.db",
     "GPLACES_API_KEY": "",
     "OPENWEATHERMAP_API_KEY": "test-weather-key",
+    "CHECKPOINT_URL": "memory",
+    "CRITIC_LLM_ENABLED": "true",
 }
 
 os.environ.update(TEST_ENV)
