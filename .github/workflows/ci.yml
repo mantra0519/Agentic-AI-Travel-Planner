@@ -35,6 +35,9 @@ jobs:
       - name: Test
         run: uv run pytest -q
 
+      - name: Eval gate (recorded cassettes, no API key)
+        run: uv run python -m travel_planner.evals.run --mode replay
+
   docker-build:
     runs-on: ubuntu-latest
     timeout-minutes: 15

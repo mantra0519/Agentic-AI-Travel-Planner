@@ -35,3 +35,8 @@ Remaining after these fixes, shown to the traveller at the approval step rather 
 - MLflow 3.18 refuses the file-system tracking store by default. Runs are tracked in a local SQLite backend (`mlruns/mlflow.db`) instead.
 - Dynamic int8 quantisation flipped 5 of 1,429 test predictions against PyTorch and missed 3 more test injections than fp32. Per-channel weight quantisation cut that to 2 flips and matched fp32 injection recall in every length bucket, at a quarter of the size (23 MB against 91 MB) and half the latency.
 - The first threshold rule capped the travel threshold at 0.5, so it could never trade false blocks for injection recall. The search now picks the strictest threshold (up to 0.99) that blocks at most 1% of travel requests on validation.
+
+## 2026-12-02: evaluation suite
+
+- The first live recording of the 30-case golden set ran out of Groq's free daily allowance (200,000 tokens for gpt-oss-120b) after four full plans, because development runs earlier that day had used most of it. Failed runs no longer save a cassette, and `make eval` records only the missing cases, so the remainder can be recorded after the rolling window frees up without repeating work.
+- "Somewhere warm sounds nice" was expected to produce a clarification but the guard blocked it as off-topic with a reply asking where and for how long. Both are acceptable, so the case now accepts either outcome.

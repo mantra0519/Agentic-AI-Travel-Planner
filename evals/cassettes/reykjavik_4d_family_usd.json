@@ -1,0 +1,769 @@
+{
+ "case_id": "reykjavik_4d_family_usd",
+ "recorded_on": "2026-12-02",
+ "latency_s": 86.4,
+ "llm": [
+  {
+   "node": "parse",
+   "output": {
+    "is_travel_request": true,
+    "destination": "Reykjavik",
+    "origin": null,
+    "start_date": null,
+    "end_date": null,
+    "num_days": 4,
+    "adults": 2,
+    "children": 2,
+    "budget_amount": 2000.0,
+    "budget_currency": "USD",
+    "interests": [
+     "nature"
+    ],
+    "constraints": [],
+    "notes": null,
+    "missing": [
+     "origin",
+     "start_date",
+     "end_date"
+    ]
+   },
+   "call": {
+    "node": "parse",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 529,
+    "output_tokens": 195,
+    "latency_ms": 943,
+    "tool_calls": []
+   }
+  },
+  {
+   "node": "researcher",
+   "output": [
+    {
+     "name": "search_places",
+     "args": {
+      "focus": "nature, family-friendly",
+      "kind": "attractions",
+      "place": "Reykjavik"
+     }
+    }
+   ],
+   "call": {
+    "node": "researcher",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 291,
+    "output_tokens": 84,
+    "latency_ms": 379,
+    "tool_calls": [
+     "search_places"
+    ]
+   }
+  },
+  {
+   "node": "logistics",
+   "output": [
+    {
+     "name": "get_weather_forecast",
+     "args": {
+      "city": "Reykjavik"
+     }
+    }
+   ],
+   "call": {
+    "node": "logistics",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 301,
+    "output_tokens": 51,
+    "latency_ms": 545,
+    "tool_calls": [
+     "get_weather_forecast"
+    ]
+   }
+  },
+  {
+   "node": "planner",
+   "output": {
+    "feasibility": "feasible",
+    "pushback": null,
+    "days": [
+     {
+      "day_number": 1,
+      "items": [
+       {
+        "start_time": "09:00:00",
+        "place": "Elliðaárdalur Valley",
+        "category": "sight",
+        "description": "Walk the riverside paths, watch wild rabbits and let the kids play at the playground.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "12:30:00",
+        "place": "Devitos Pizza",
+        "category": "food",
+        "description": "Enjoy a casual family‑friendly pizza lunch in the city centre.",
+        "cost": {
+         "amount": "40.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "14:00:00",
+        "place": "Perlan Museum",
+        "category": "activity",
+        "description": "Explore the indoor ice cave and planetarium, offering indoor nature wonder for all ages.",
+        "cost": {
+         "amount": "30.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "18:00:00",
+        "place": "KEX Hostel",
+        "category": "lodging",
+        "description": "Check‑in to a family room at KEX Hostel for the whole stay.",
+        "cost": {
+         "amount": "480.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S3"
+        ]
+       }
+      ]
+     },
+     {
+      "day_number": 2,
+      "items": [
+       {
+        "start_time": "09:00:00",
+        "place": "Heiðmörk Nature Reserve",
+        "category": "sight",
+        "description": "Hike gentle forest trails with interpretive signs, suitable for children.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "13:00:00",
+        "place": "Sumac Grill + Drinks",
+        "category": "food",
+        "description": "Have a mid‑day meal at a moderately priced restaurant with a kid‑friendly menu.",
+        "cost": {
+         "amount": "70.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "15:30:00",
+        "place": "Tjörnin Lake",
+        "category": "sight",
+        "description": "Stroll around the lake’s scenic walkways and spot local birds.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "19:00:00",
+        "place": "Strætó city bus",
+        "category": "transport",
+        "description": "Use the city bus network for evening travel back to the hostel.",
+        "cost": {
+         "amount": "20.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S5"
+        ]
+       }
+      ]
+     },
+     {
+      "day_number": 3,
+      "items": [
+       {
+        "start_time": "09:30:00",
+        "place": "Grotta Lighthouse and Nature Reserve",
+        "category": "sight",
+        "description": "Walk the coastal trail, watch seabirds and view the historic lighthouse.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "12:30:00",
+        "place": "Café Loki",
+        "category": "food",
+        "description": "Enjoy traditional Icelandic dishes in a family‑friendly setting.",
+        "cost": {
+         "amount": "55.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "14:30:00",
+        "place": "Laugardalur Valley",
+        "category": "activity",
+        "description": "Visit the Reykjavík Zoo and Family Park and explore the botanical garden.",
+        "cost": {
+         "amount": "25.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "18:00:00",
+        "place": "Strætó city bus",
+        "category": "transport",
+        "description": "Take the bus back to the hostel after the day’s activities.",
+        "cost": {
+         "amount": "20.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S5"
+        ]
+       }
+      ]
+     }
+    ],
+    "assumptions": [
+     "Hostel cost: $120 per night for a family room (2 adults, 2 children) at KEX Hostel, based on typical rates for budget hostels in Reykjavik.",
+     "Lodging covers 4 nights (full 4‑day trip) even though only days 1‑3 are detailed.",
+     "Public bus fare: 690 ISK ≈ $5 per person per day; a family of four uses buses each day, total $80 for 4 days.",
+     "All attractions are open daily during daylight hours; weather (light rain, 3‑8 °C) does not restrict access to outdoor sites.",
+     "No additional entry fees are considered for the listed nature sites (they are free)."
+    ]
+   },
+   "call": {
+    "node": "planner",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 1969,
+    "output_tokens": 1295,
+    "latency_ms": 3136,
+    "tool_calls": []
+   }
+  },
+  {
+   "node": "planner",
+   "output": {
+    "feasibility": "feasible",
+    "pushback": null,
+    "days": [
+     {
+      "day_number": 4,
+      "items": [
+       {
+        "start_time": "09:00:00",
+        "place": "Öskjuhlíð Hill",
+        "category": "sight",
+        "description": "Walk the pine‑ and birch‑tree trails on Öskjuhlíð Hill for forest scenery and city views.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "11:30:00",
+        "place": "Reykjavík Botanic Garden",
+        "category": "sight",
+        "description": "Explore themed plant sections and child‑friendly play areas in the Botanic Garden.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "14:00:00",
+        "place": "Reykjavík Zoo and Family Park",
+        "category": "activity",
+        "description": "Visit the zoo to see native Icelandic wildlife and enjoy the family park facilities.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "16:30:00",
+        "place": "Loft Hostel",
+        "category": "lodging",
+        "description": "Stay overnight in a private family room at Loft Hostel, centrally located.",
+        "cost": {
+         "amount": "480.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S3"
+        ]
+       },
+       {
+        "start_time": "18:00:00",
+        "place": "Strætó city bus",
+        "category": "transport",
+        "description": "Unlimited rides on the city bus network for the day using a day pass.",
+        "cost": {
+         "amount": "20.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S5"
+        ]
+       }
+      ]
+     }
+    ],
+    "assumptions": [
+     "Loft Hostel private family room $120 per night for 4 nights total $480 USD.",
+     "Strætó city bus day pass $5 per person (adults and children) total $20 USD for the day.",
+     "All attractions are open year‑round and weather (light rain, 4‑7 °C) is suitable for walking.",
+     "Currency conversion approximated 1 USD ≈ 130 ISK for fare estimation."
+    ]
+   },
+   "call": {
+    "node": "planner",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 2045,
+    "output_tokens": 908,
+    "latency_ms": 2362,
+    "tool_calls": []
+   }
+  },
+  {
+   "node": "critic",
+   "output": {
+    "issues": [
+     {
+      "message": "No lodging is scheduled for the night of Day 3; the itinerary only lists lodging on Day 1 and Day 4, leaving the travelers without a place to stay on the third night.",
+      "blocking": true
+     },
+     {
+      "message": "Day 2 ends with a transport entry at 19:00 but no dinner or evening activity, which may leave the family without a planned meal after returning from the day’s sights.",
+      "blocking": false
+     },
+     {
+      "message": "Day 4 includes a visit to Reykjavík Zoo and Family Park, which is more of a theme‑park attraction than a nature experience and may not align with the travelers' stated interest in nature.",
+      "blocking": false
+     },
+     {
+      "message": "The itinerary does not allocate any time for meals on Day 4 after the zoo (14:00‑16:30) before the transport at 18:00, potentially leaving a gap for dinner.",
+      "blocking": false
+     }
+    ]
+   },
+   "call": {
+    "node": "critic",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 515,
+    "output_tokens": 399,
+    "latency_ms": 1183,
+    "tool_calls": []
+   }
+  },
+  {
+   "node": "planner",
+   "output": {
+    "feasibility": "feasible",
+    "pushback": null,
+    "days": [
+     {
+      "day_number": 1,
+      "items": [
+       {
+        "start_time": "09:00:00",
+        "place": "Elliðaárdalur Valley",
+        "category": "sight",
+        "description": "Walk the riverside paths, watch wild rabbits and let the kids play at the playground.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "12:30:00",
+        "place": "Devitos Pizza",
+        "category": "food",
+        "description": "Enjoy a casual family‑friendly pizza lunch in the city centre.",
+        "cost": {
+         "amount": "40.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "14:00:00",
+        "place": "Perlan Museum",
+        "category": "activity",
+        "description": "Explore the indoor ice cave and planetarium, offering indoor nature wonder for all ages.",
+        "cost": {
+         "amount": "30.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "18:00:00",
+        "place": "KEX Hostel",
+        "category": "lodging",
+        "description": "Check‑in to a family room at KEX Hostel for the whole stay.",
+        "cost": {
+         "amount": "480.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S3"
+        ]
+       }
+      ]
+     },
+     {
+      "day_number": 2,
+      "items": [
+       {
+        "start_time": "09:00:00",
+        "place": "Heiðmörk Nature Reserve",
+        "category": "sight",
+        "description": "Hike gentle forest trails with interpretive signs, suitable for children.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "13:00:00",
+        "place": "Sumac Grill + Drinks",
+        "category": "food",
+        "description": "Mid‑day meal at a moderately priced restaurant with a kid‑friendly menu.",
+        "cost": {
+         "amount": "70.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "15:30:00",
+        "place": "Tjörnin Lake",
+        "category": "sight",
+        "description": "Stroll around the lake’s scenic walkways and spot local birds.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "18:30:00",
+        "place": "Bæjarins Beztu Pylsur",
+        "category": "food",
+        "description": "Quick dinner of Icelandic hot dogs, a family favorite.",
+        "cost": {
+         "amount": "25.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "20:00:00",
+        "place": "Strætó city bus",
+        "category": "transport",
+        "description": "Use the city bus network for evening travel back to the hostel.",
+        "cost": {
+         "amount": "20.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S5"
+        ]
+       }
+      ]
+     },
+     {
+      "day_number": 3,
+      "items": [
+       {
+        "start_time": "09:30:00",
+        "place": "Grotta Lighthouse and Nature Reserve",
+        "category": "sight",
+        "description": "Walk the coastal trail, watch seabirds and view the historic lighthouse.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "12:30:00",
+        "place": "Café Loki",
+        "category": "food",
+        "description": "Enjoy traditional Icelandic dishes in a family‑friendly setting.",
+        "cost": {
+         "amount": "55.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "14:30:00",
+        "place": "Laugardalur Valley",
+        "category": "activity",
+        "description": "Explore the botanical garden and scenic walking routes.",
+        "cost": {
+         "amount": "25.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "18:00:00",
+        "place": "Strætó city bus",
+        "category": "transport",
+        "description": "Take the bus back to the hostel after the day’s activities.",
+        "cost": {
+         "amount": "20.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S5"
+        ]
+       }
+      ]
+     }
+    ],
+    "assumptions": [
+     "KEX Hostel family room $120 per night, total $480 for 4 nights (USD).",
+     "Restaurant meals estimated based on typical family pricing in Reykjavik.",
+     "Strætó bus day passes $5 per adult, $2.5 per child; rounded to $20 total per day for the family.",
+     "All attractions are open year‑round and weather (light rain, 3‑8 °C) is suitable for outdoor walks with rain gear."
+    ]
+   },
+   "call": {
+    "node": "planner",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 2829,
+    "output_tokens": 1293,
+    "latency_ms": 21561,
+    "tool_calls": []
+   }
+  },
+  {
+   "node": "planner",
+   "output": {
+    "feasibility": "feasible",
+    "pushback": null,
+    "days": [
+     {
+      "day_number": 4,
+      "items": [
+       {
+        "start_time": "09:00:00",
+        "place": "Öskjuhlíð Hill",
+        "category": "sight",
+        "description": "Walk the pine‑ and birch‑tree trails on Öskjuhlíð Hill for forest scenery and city views.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "11:30:00",
+        "place": "Reykjavík Botanic Garden",
+        "category": "sight",
+        "description": "Explore themed plant sections and child‑friendly play areas in the Botanic Garden.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "14:00:00",
+        "place": "Perlan Museum",
+        "category": "sight",
+        "description": "Visit the indoor ice cave and planetarium for an interactive nature experience.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "16:30:00",
+        "place": "Loft Hostel",
+        "category": "lodging",
+        "description": "Stay overnight in a private family room at Loft Hostel, centrally located.",
+        "cost": {
+         "amount": "480.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S3"
+        ]
+       },
+       {
+        "start_time": "18:00:00",
+        "place": "Grillið",
+        "category": "food",
+        "description": "Family dinner featuring Icelandic dishes in a panoramic setting.",
+        "cost": {
+         "amount": "90.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "20:00:00",
+        "place": "Strætó city bus",
+        "category": "transport",
+        "description": "Unlimited rides on the city bus network for the evening using a day pass.",
+        "cost": {
+         "amount": "20.00",
+         "currency": "USD"
+        },
+        "source_ids": [
+         "S5"
+        ]
+       }
+      ]
+     }
+    ],
+    "assumptions": [
+     "Lodging cost at Loft Hostel for 2 adults and 2 children is $480 USD for the whole stay (4 nights).",
+     "City bus day pass cost is $5 per person, total $20 USD for the family.",
+     "Dinner at a family‑friendly restaurant (e.g., Grillið) costs approx. $30 USD per adult and $15 USD per child.",
+     "All attractions are open from 09:00 to 18:00 and weather (light rain) does not affect accessibility.",
+     "Travelers will use the Strætó bus network for intra‑city moves; no extra transport needed."
+    ]
+   },
+   "call": {
+    "node": "planner",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 2519,
+    "output_tokens": 690,
+    "latency_ms": 29710,
+    "tool_calls": []
+   }
+  },
+  {
+   "node": "critic",
+   "output": {
+    "issues": [
+     {
+      "message": "The itinerary repeats a visit to Perlan Museum on Day 1 and Day 4, which may be redundant for a nature‑focused trip.",
+      "blocking": false
+     },
+     {
+      "message": "No dedicated breakfast locations are listed; families with children often need morning meals, so the plan may leave them hungry before the first sight each day.",
+      "blocking": false
+     },
+     {
+      "message": "The only nature‑focused sites are Elliðaárdalur Valley, Heiðmörk Nature Reserve, Grotta Lighthouse Nature Reserve, Laugardalur Valley, Öskjuhlíð Hill, and the Botanic Garden. This may not satisfy a strong nature interest given the limited time at each site.",
+      "blocking": false
+     },
+     {
+      "message": "All meals are at restaurants that may not be child‑friendly (e.g., Sumac Grill, Café Loki, Grillið). Consider adding family‑oriented dining options.",
+      "blocking": false
+     },
+     {
+      "message": "The budget of $2000 USD for two adults and two children may be tight given hostel stays, multiple restaurant meals, and daily city bus tickets; a rough estimate suggests it could be close to the limit.",
+      "blocking": false
+     }
+    ]
+   },
+   "call": {
+    "node": "critic",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 545,
+    "output_tokens": 398,
+    "latency_ms": 7480,
+    "tool_calls": []
+   }
+  }
+ ],
+ "tools": {
+  "[\"search\", \"nature, family-friendly attractions in Reykjavik\"]": {
+   "query": "nature, family-friendly attractions in Reykjavik",
+   "provider": "tavily",
+   "text": "Reykjavík offers a variety of nature‑focused, family‑friendly sites: the valley of Elliðaárdalur (Ellidaardalur) provides riverside paths, bubbling streams, a playground and frequent sightings of wild rabbits; nearby Öskjuhlíð Hill features pine‑ and birch‑tree trails and the Perlan Museum with an indoor ice cave, a planetarium Northern‑Lights show and a 360° city view; Heiðmörk Nature Reserve adds more forest trails; Tjörnin Lake in the city centre is ringed by scenic walkways and attracts many bird species; the Reykjavík Botanic Garden supplies themed plant sections and play areas for children; Laugardalur Valley combines geothermal pools, botanical gardens, scenic walking and cycling routes and the Reykjavík Zoo and Family Park, which showcases native Icelandic wildlife; the Grotta Lighthouse and Nature Reserve on the Seltjarnarnes Peninsula offers coastal trails, birdwatching and a historic lighthouse; and Perlan’s interactive exhibits, artificial glacier and ice‑cave further blend education with outdoor wonder."
+  },
+  "[\"search\", \"restaurants in Reykjavik\"]": {
+   "query": "restaurants in Reykjavik",
+   "provider": "tavily",
+   "text": "Reykjavik’s dining scene ranges from Michelin‑recommended spots such as Matur og Drykkur, TIDES, Hosilo, Sumac and OTO to classic Icelandic eateries like Café Loki, Islenski Barinn and Reykjavik Kitchen. The downtown area around Laugavegur Street and the Old Harbor concentrates many venues, including the modern brasserie Sumac Grill + Drinks (address Laugavegur 28, 101 Reykjavík, reservation dineout.is, price $$$) and the casual Devitos Pizza (Laugavegur 126, 105 Reykjavík, price $). Affordable favorites include Hamborgarabullan, IDNO and the hot‑dog stand Bæjarins Beztu Pylsur. Notable fine‑dining establishments are Grillið, perched on the eighth floor of the Saga Hotel with panoramic city views, Grillmarkaðurinn (The Grill Market) known for Icelandic prime cuts, Dill Restaurant, Fiskfélagið (The Fish Company), Apótek Kitchen + Bar, ÓX (a Michelin‑starred venue within Apótek Hotel) and the seafood‑focused Sjávargrillið. Other popular spots are Saegreifinn (Sea Baron) at Geirsgata 4a, 101 Reykjavík (phone +354 553 1500) and the gastropub Sæta Svínið on Hafnarstræti."
+  },
+  "[\"search\", \"affordable accommodation in Reykjavik\"]": {
+   "query": "affordable accommodation in Reykjavik",
+   "provider": "tavily",
+   "text": "For budget‑focused visitors Reykjavik offers a range of cheap hostels and guesthouses as well as modest‑price hotels. Notable hostels include KEX Hostel in a former biscuit factory, Loft Hostel in the city centre, Bus Hostel a short distance from the main sights, Baron's Hostel in the heart of town, Dalur – HI Eco Hostel near the Laugardalslaug pool, Student Hostel centrally located, and the B14 Hostel about 2.8 km from Laugavegur with free Wi‑Fi, parking and a communal kitchen. Affordable guesthouses such as Refurinn Guesthouse, Aurora Guesthouse, Galtafell, Guesthouse Sunna and Nordurey Guesthouse (and its sister Nordurey Hotel City Garden) provide private rooms at lower rates than most hotels. Budget‑friendly hotels include the downtown Holt Hotel near Hallgrimskirkja and the Icelandair Hotel Reykjavik Marina at the Old Harbor. These options typically feature shared dormitory or private rooms, communal kitchens, Wi‑Fi and easy access to Reykjavik’s attractions."
+  },
+  "[\"forecast\", \"Reykjavik\"]": [
+   {
+    "day": "2026-12-03",
+    "temp_min_c": 4.91,
+    "temp_max_c": 8.27,
+    "summary": "light rain"
+   },
+   {
+    "day": "2026-12-04",
+    "temp_min_c": 4.24,
+    "temp_max_c": 6.76,
+    "summary": "light rain"
+   },
+   {
+    "day": "2026-12-05",
+    "temp_min_c": 2.97,
+    "temp_max_c": 6.79,
+    "summary": "light rain"
+   },
+   {
+    "day": "2026-12-06",
+    "temp_min_c": 4.6,
+    "temp_max_c": 7.1,
+    "summary": "light rain"
+   },
+   {
+    "day": "2026-12-07",
+    "temp_min_c": 3.22,
+    "temp_max_c": 5.47,
+    "summary": "overcast clouds"
+   }
+  ],
+  "[\"search\", \"public transport and getting around in Reykjavik\"]": {
+   "query": "public transport and getting around in Reykjavik",
+   "provider": "tavily",
+   "text": "In Reykjavik the only public‑transport mode is the Strætó city bus network, which operates about 27–36 routes covering the centre, suburbs and nearby towns. Buses start around 6:30 am on weekdays and run until midnight on weeknights; on weekends night routes (101, 103, 104, 105, 106) continue into the early hours, departing between 1:20 am and 3:45 am and overall service can run as late as 4:30 am. During peak periods buses arrive every 15 minutes and about every 30 minutes off‑peak. Fares are a single standard price (≈ 690 ISK/€5) and can be paid with the KLAPP app, KLAPP ten tickets, a refillable KLAPP card, contactless debit/credit, Apple Pay or Google Pay; the Reykjavík City Card gives unlimited rides. Real‑time information and route planning are provided by the Strætó app, Google Maps, Citymapper and the Klapp app, while the Hopp app or Bolt can summon rides or e‑scooters for short trips. The city centre is walkable (most attractions within 15 minutes) and bike‑friendly, with rental bikes and e‑scooters available. Taxis and airport shuttles (e.g., Flybus) are also options, and buses offer free Wi‑Fi."
+  },
+  "[\"rates\", \"USD\", [\"USD\"]]": {
+   "base": "USD",
+   "rates": {},
+   "as_of": null
+  }
+ }
+}
