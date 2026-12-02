@@ -1,3 +1,4 @@
+import contextlib
 import datetime
 import os
 
@@ -74,10 +75,8 @@ if "retry_question" not in st.session_state:
 # backend a head start before the visitor's first real question is ready to send.
 if not st.session_state.backend_pinged:
     st.session_state.backend_pinged = True
-    try:
+    with contextlib.suppress(requests.exceptions.RequestException):
         requests.get(f"{BACKEND_URL}/health", timeout=5)
-    except requests.exceptions.RequestException:
-        pass
 
 with st.sidebar:
     st.header("🌍 AI Travel Planner")
@@ -88,7 +87,9 @@ with st.sidebar:
     st.divider()
     st.markdown(f"**Backend:** `{BACKEND_URL}`")
     if not BACKEND_API_KEY:
-        st.caption("No backend API key configured - requests only work if the backend has auth disabled.")
+        st.caption(
+            "No backend API key configured - requests only work if the backend has auth disabled."
+        )
     st.divider()
     if st.button("Clear conversation"):
         st.session_state.messages = []
@@ -98,7 +99,7 @@ with st.sidebar:
 st.title("🌍 Travel Planner Agentic Application")
 st.caption("Tell me where you want to go, and I'll build a full trip plan.")
 st.caption(
-    "ℹ️ First request in a while? The backend may be waking up from sleep - that can take "
+    "First request in a while? The backend may be waking up from sleep - that can take "
     "up to a minute. If it fails, just hit Retry."
 )
 
@@ -183,8 +184,7 @@ if user_input:
     st.session_state.retry_question = None
     _submit_query(user_input)
 
-if st.session_state.retry_question:
-    if st.button("🔄 Retry"):
-        pending_question = st.session_state.retry_question
-        st.session_state.retry_question = None
-        _submit_query(pending_question, show_user_message=False, is_retry=True)
+if st.session_state.retry_question and st.button("🔄 Retry"):
+    pending_question = st.session_state.retry_question
+    st.session_state.retry_question = None
+    _submit_query(pending_question, show_user_message=False, is_retry=True)

@@ -5,7 +5,7 @@ import subprocess
 import sys
 import time
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from langchain_core.messages import AIMessage, BaseMessage, ToolMessage
@@ -98,7 +98,7 @@ def run_one(app, request_id: str, question: str, attempt: int) -> tuple[RunRecor
     start = time.perf_counter()
     try:
         output = app.invoke({"messages": [question]})
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         latency = round(time.perf_counter() - start, 2)
         error = redact(repr(exc))[:500]
         return RunRecord(request_id, question, "error", latency, attempt, error=error), ""
@@ -151,7 +151,7 @@ def main() -> None:
             (OUT_DIR / f"{request_id}.md").write_text(answer, encoding="utf-8")
         print(f"{request_id}: {record.status} {record.latency_s}s finish={record.finish_reason}")
     summary = {
-        "recorded_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "git_sha": git_sha(),
         "provider": settings.model_provider,
         "llm_max_tokens": settings.llm_max_tokens,

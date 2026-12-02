@@ -5,8 +5,6 @@ from cachetools.keys import hashkey
 
 
 def ttl_cache(maxsize: int = 256, ttl: int = 1800):
-    """TTL-caching decorator for plain functions (place before @tool so LangChain still sees the original signature)."""
-
     def decorator(func):
         cache = TTLCache(maxsize=maxsize, ttl=ttl)
 

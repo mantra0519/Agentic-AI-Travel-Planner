@@ -12,7 +12,7 @@ class Calculator:
             float: The product of a and b.
         """
         return a * b
-    
+
     @staticmethod
     def calculate_total(*x: float) -> float:
         """
@@ -25,7 +25,7 @@ class Calculator:
             float: The sum of numbers in the list x
         """
         return sum(x)
-    
+
     @staticmethod
     def calculate_daily_budget(total: float, days: int) -> float:
         """
@@ -39,5 +39,3 @@ class Calculator:
             float: Expense for a single day
         """
         return total / days if days > 0 else 0
-    
-    

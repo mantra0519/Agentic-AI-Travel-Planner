@@ -37,7 +37,13 @@ dev = [
 package = false
 
 [tool.ruff]
+target-version = "py312"
+line-length = 100
 extend-exclude = ["notebook", "venv"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "PT", "RUF", "ERA"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]

@@ -79,7 +79,9 @@ def test_query_dev_key_bypasses_daily_cap(monkeypatch):
 
     with TestClient(app) as client:
         fake_message = type("FakeMessage", (), {"content": "Here is your plan"})()
-        monkeypatch.setattr(app.state.react_app, "invoke", lambda messages: {"messages": [fake_message]})
+        monkeypatch.setattr(
+            app.state.react_app, "invoke", lambda messages: {"messages": [fake_message]}
+        )
         monkeypatch.setattr("main.save_document", lambda text: "output/fake.md")
 
         response = client.post(

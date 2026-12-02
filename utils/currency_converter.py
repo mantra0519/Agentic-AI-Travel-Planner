@@ -29,8 +29,6 @@ class CurrencyConverter:
 
         rates = response.json()
         if not rates:
-            raise ValueError(
-                f"No exchange rate found for {from_currency}/{to_currency}."
-            )
+            raise ValueError(f"No exchange rate found for {from_currency}/{to_currency}.")
 
         return round(amount * float(rates[0]["rate"]), 2)

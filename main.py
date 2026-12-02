@@ -4,7 +4,6 @@ import secrets
 import time
 import uuid
 from contextlib import asynccontextmanager
-from typing import Optional
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, Request, Security
@@ -103,7 +102,7 @@ async def add_request_id(request: Request, call_next):
 api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 
 
-async def verify_api_key(api_key: Optional[str] = Security(api_key_header)) -> None:
+async def verify_api_key(api_key: str | None = Security(api_key_header)) -> None:
     if not settings.backend_api_key:
         return
     if not api_key:
@@ -115,9 +114,11 @@ async def verify_api_key(api_key: Optional[str] = Security(api_key_header)) -> N
     raise TravelPlannerException("Invalid or missing API key.", status_code=401)
 
 
-async def verify_admin_key(api_key: Optional[str] = Security(api_key_header)) -> None:
+async def verify_admin_key(api_key: str | None = Security(api_key_header)) -> None:
     if not settings.admin_api_key:
-        raise TravelPlannerException("Admin endpoint is disabled on this deployment.", status_code=403)
+        raise TravelPlannerException(
+            "Admin endpoint is disabled on this deployment.", status_code=403
+        )
     if not api_key or not secrets.compare_digest(api_key, settings.admin_api_key):
         raise TravelPlannerException("Invalid or missing admin API key.", status_code=401)
 
@@ -126,13 +127,15 @@ def _invoke_agent_with_retry(react_app, messages: dict, attempts: int = 2):
     """Groq's tool-calling models occasionally finish with an empty final message
     (or reject the request outright) on a given attempt; retrying once resolves
     most cases without surfacing a blank plan to the user."""
-    last_exc: Optional[Exception] = None
+    last_exc: Exception | None = None
     for attempt in range(attempts):
         try:
             output = react_app.invoke(messages)
-        except Exception as exc:  # noqa: BLE001 - deliberately broad, retried below
+        except Exception as exc:
             last_exc = exc
-            logger.warning("Agent invocation failed on attempt %d/%d: %s", attempt + 1, attempts, exc)
+            logger.warning(
+                "Agent invocation failed on attempt %d/%d: %s", attempt + 1, attempts, exc
+            )
             if attempt < attempts - 1:
                 # An immediate retry after a rate-limit error just fails again; give the
                 # token bucket a moment to refill before trying once more.
@@ -229,7 +232,7 @@ async def query_travel_agent(
 
         try:
             await asyncio.wait_for(_agent_semaphore.acquire(), timeout=_AGENT_SLOT_WAIT_SECONDS)
-        except asyncio.TimeoutError as exc:
+        except TimeoutError as exc:
             raise TravelPlannerException(
                 "The travel planner is busy right now, please try again in a moment.",
                 status_code=503,
@@ -239,10 +242,12 @@ async def query_travel_agent(
         try:
             try:
                 output = await asyncio.wait_for(
-                    loop.run_in_executor(None, _invoke_agent_with_retry, request.app.state.react_app, messages),
+                    loop.run_in_executor(
+                        None, _invoke_agent_with_retry, request.app.state.react_app, messages
+                    ),
                     timeout=settings.agent_timeout_seconds,
                 )
-            except asyncio.TimeoutError as exc:
+            except TimeoutError as exc:
                 raise TravelPlannerException(
                     "The travel agent took too long to respond. Please try again.",
                     status_code=504,
@@ -288,4 +293,6 @@ async def query_travel_agent(
             latency_ms=int((time.perf_counter() - start) * 1000),
             error=str(exc),
         )
-        raise TravelPlannerException("Failed to generate travel plan.", status_code=500, cause=exc) from exc
+        raise TravelPlannerException(
+            "Failed to generate travel plan.", status_code=500, cause=exc
+        ) from exc

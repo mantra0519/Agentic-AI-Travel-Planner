@@ -39,16 +39,13 @@ class WeatherForecastTool:
         try:
             return self._get_forecast_weather(place)
         except requests.exceptions.RequestException:
-            raise RuntimeError(f"Weather forecast lookup failed for '{place}' (network error).") from None
+            raise RuntimeError(
+                f"Weather forecast lookup failed for '{place}' (network error)."
+            ) from None
 
     @_retry_on_network_error
     def _get_forecast_weather(self, place: str):
         url = f"{self.base_url}/forecast"
-        params = {
-            "q": place,
-            "appid": self.api_key,
-            "cnt": 10,
-            "units": "metric"
-        }
+        params = {"q": place, "appid": self.api_key, "cnt": 10, "units": "metric"}
         response = requests.get(url, params=params, timeout=10)
         return response.json() if response.status_code == 200 else {}

@@ -1,7 +1,6 @@
 import os
 import sqlite3
 import threading
-from typing import Optional
 
 DB_PATH = os.getenv("USAGE_DB_PATH", "data/usage.db")
 
@@ -38,8 +37,8 @@ def log_request(
     question: str,
     status: str,
     latency_ms: int,
-    saved_filename: Optional[str] = None,
-    error: Optional[str] = None,
+    saved_filename: str | None = None,
+    error: str | None = None,
 ) -> None:
     """Best-effort usage log; never raises into the request path."""
     truncated_question = (question or "")[:200]
@@ -53,7 +52,6 @@ def log_request(
             try:
                 conn.execute(insert_sql, params)
             except sqlite3.OperationalError:
-                # DB file/table went missing underneath us (e.g. volume reset) - recreate and retry once.
                 _init_db()
                 conn.execute(insert_sql, params)
     except sqlite3.Error:
@@ -89,7 +87,8 @@ def get_stats() -> dict:
             "SELECT COUNT(*) AS c FROM requests WHERE date(timestamp) = date('now')"
         ).fetchone()["c"]
         recent_errors = conn.execute(
-            "SELECT timestamp, request_id, error FROM requests WHERE error IS NOT NULL ORDER BY id DESC LIMIT 5"
+            "SELECT timestamp, request_id, error FROM requests "
+            "WHERE error IS NOT NULL ORDER BY id DESC LIMIT 5"
         ).fetchall()
 
     return {

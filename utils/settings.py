@@ -1,5 +1,5 @@
 from functools import lru_cache
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -10,23 +10,23 @@ class Settings(BaseSettings):
 
     model_provider: Literal["openai", "groq"] = "groq"
 
-    openai_api_key: Optional[str] = None
-    groq_api_key: Optional[str] = None
+    openai_api_key: str | None = None
+    groq_api_key: str | None = None
 
-    gplaces_api_key: Optional[str] = None
-    tavily_api_key: Optional[str] = None
-    openweathermap_api_key: Optional[str] = None
+    gplaces_api_key: str | None = None
+    tavily_api_key: str | None = None
+    openweathermap_api_key: str | None = None
 
-    backend_api_key: Optional[str] = None
-    admin_api_key: Optional[str] = None
+    backend_api_key: str | None = None
+    admin_api_key: str | None = None
     # Requests authenticated with this key skip the rate limiter and daily cap
     # (but not the concurrency limit - that protects live Groq capacity, not policy).
-    dev_api_key: Optional[str] = None
+    dev_api_key: str | None = None
 
     allowed_origins: str = "http://localhost:8501"
     rate_limit_per_minute: int = 10
     # Hard ceiling on LLM-invoking requests per day; None disables the cap.
-    daily_request_cap: Optional[int] = None
+    daily_request_cap: int | None = None
     # How many agent runs may call the LLM at the same time, regardless of caller.
     max_concurrent_agent_runs: int = 2
     cache_ttl_seconds: int = 1800
@@ -40,7 +40,8 @@ class Settings(BaseSettings):
     def check_provider_key(self) -> "Settings":
         if self.model_provider == "openai" and not self.openai_api_key:
             raise ValueError(
-                "MODEL_PROVIDER=openai requires OPENAI_API_KEY to be set in the environment/.env file."
+                "MODEL_PROVIDER=openai requires OPENAI_API_KEY "
+                "to be set in the environment/.env file."
             )
         if self.model_provider == "groq" and not self.groq_api_key:
             raise ValueError(
