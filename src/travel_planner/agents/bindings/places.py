@@ -30,27 +30,27 @@ class PlaceSearchTool:
 
     def _search(
         self, place: str, topic: str, google_lookup: Lookup | None, tavily_lookup: Lookup
-    ) -> str | None:
+    ) -> str:
         if google_lookup is None:
             return f"Following are the {topic} of {place}: {tavily_lookup(place)}"
         try:
             result = google_lookup(place)
-            if result:
-                return f"Following are the {topic} of {place} as suggested by google: {result}"
         except Exception as exc:
             logger.warning("Google Places %s lookup failed for %s: %s", topic, place, exc)
-            return (
-                f"Google Places was unavailable, so here are the {topic} of {place} "
-                f"via web search: {tavily_lookup(place)}"
-            )
-        return None
+            result = None
+        if result:
+            return f"Following are the {topic} of {place} as suggested by google: {result}"
+        return (
+            f"Google Places returned nothing, so here are the {topic} of {place} "
+            f"via web search: {tavily_lookup(place)}"
+        )
 
     def _setup_tools(self) -> list[BaseTool]:
         tavily = self.tavily_search
 
         @tool
         @ttl_cache(ttl=self.cache_ttl)
-        def search_attractions(place: str) -> str | None:
+        def search_attractions(place: str) -> str:
             """Search attractions of a place"""
             return self._search(
                 place,
@@ -61,7 +61,7 @@ class PlaceSearchTool:
 
         @tool
         @ttl_cache(ttl=self.cache_ttl)
-        def search_restaurants(place: str) -> str | None:
+        def search_restaurants(place: str) -> str:
             """Search restaurants of a place"""
             return self._search(
                 place,
@@ -72,7 +72,7 @@ class PlaceSearchTool:
 
         @tool
         @ttl_cache(ttl=self.cache_ttl)
-        def search_activities(place: str) -> str | None:
+        def search_activities(place: str) -> str:
             """Search activities of a place"""
             return self._search(
                 place,
@@ -83,7 +83,7 @@ class PlaceSearchTool:
 
         @tool
         @ttl_cache(ttl=self.cache_ttl)
-        def search_transportation(place: str) -> str | None:
+        def search_transportation(place: str) -> str:
             """Search transportation of a place"""
             return self._search(
                 place,
