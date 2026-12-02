@@ -1,10 +1,15 @@
 import os
 
-os.environ.setdefault("MODEL_PROVIDER", "groq")
-os.environ.setdefault("GROQ_API_KEY", "test-groq-key")
-os.environ.setdefault("BACKEND_API_KEY", "test-backend-key")
-os.environ.setdefault("ADMIN_API_KEY", "test-admin-key")
-os.environ.setdefault("ALLOWED_ORIGINS", "http://localhost:8501")
-os.environ.setdefault("USAGE_DB_PATH", "data/test_usage.db")
-os.environ.setdefault("GPLACES_API_KEY", "")
-os.environ.setdefault("OPENWEATHERMAP_API_KEY", "test-weather-key")
+TEST_ENV = {
+    "MODEL_PROVIDER": "groq",
+    "GROQ_API_KEY": "test-groq-key",
+    "BACKEND_API_KEY": "test-backend-key",
+    "ADMIN_API_KEY": "test-admin-key",
+    "DEV_API_KEY": "",
+    "ALLOWED_ORIGINS": "http://localhost:8501",
+    "USAGE_DB_PATH": "data/test_usage.db",
+    "GPLACES_API_KEY": "",
+    "OPENWEATHERMAP_API_KEY": "test-weather-key",
+}
+
+os.environ.update(TEST_ENV)
