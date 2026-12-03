@@ -4,7 +4,9 @@ __pycache__/
 *.pyc
 .git/
 .github/
-data/
+data/*
+!data/rag/
+data/rag/raw_pages.jsonl
 logs/
 output/
 my_graph.png

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from pydantic import BaseModel, Field
 
-from travel_planner.guard.baselines import groq_client, post_with_retry
+from travel_planner.core.groq_http import groq_client, post_with_retry
 
 JUDGE_MODEL = "openai/gpt-oss-20b"
 CACHE_PATH = Path("evals/judge_cache.json")

@@ -16,7 +16,8 @@ env
 # Generated at runtime - never committed
 output/
 logs/
-data/
+data/*
+!data/rag/
 my_graph.png
 
 # Test/coverage artifacts
@@ -30,3 +31,4 @@ mlruns/
 models/guard/torch/
 
 models/guard/model.onnx
+data/rag/raw_pages.jsonl

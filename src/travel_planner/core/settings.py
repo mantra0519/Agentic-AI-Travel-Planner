@@ -13,7 +13,6 @@ class Settings(BaseSettings):
     openai_api_key: str | None = None
     groq_api_key: str | None = None
 
-    gplaces_api_key: str | None = None
     tavily_api_key: str | None = None
     openweathermap_api_key: str | None = None
 
@@ -35,6 +34,7 @@ class Settings(BaseSettings):
     structured_output_strict: bool = True
 
     checkpoint_url: str = "sqlite:///data/checkpoints.db"
+    tools_transport: Literal["local", "mcp"] = "local"
     max_repair_rounds: int = 2
     max_edit_rounds: int = 3
     budget_tolerance: float = 0.05

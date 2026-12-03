@@ -1,4 +1,5 @@
 import operator
+import re
 from typing import Annotated, Literal, TypedDict
 
 from pydantic import BaseModel, Field
@@ -7,6 +8,7 @@ from travel_planner.core.llm import LLMCall
 from travel_planner.domain.itinerary import Itinerary, ItineraryDraft, Source, SourceKind
 from travel_planner.domain.trip import TripRequest
 
+WIKIVOYAGE_URL = re.compile(r"https://en\.wikivoyage\.org/wiki/[^\s)]+")
 PlanStatus = Literal["running", "needs_clarification", "awaiting_approval", "approved", "failed"]
 Feasibility = Literal["feasible", "infeasible"]
 
@@ -19,6 +21,10 @@ class Evidence(BaseModel):
     text: str
 
     def to_source(self) -> Source:
+        url = WIKIVOYAGE_URL.search(self.text)
+        if url:
+            title = self.text.split("\n", 1)[0]
+            return Source(id=self.id, kind=SourceKind.GUIDE, title=title[:200], url=url.group(0))
         kind = SourceKind.TOOL if self.tool == "get_weather_forecast" else SourceKind.WEB
         return Source(id=self.id, kind=kind, title=f"{self.tool}: {self.query}"[:200])
 

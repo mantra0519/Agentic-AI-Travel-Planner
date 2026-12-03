@@ -10,7 +10,7 @@ from travel_planner.domain.itinerary import Itinerary
 BUDGET_TOLERANCE = Decimal("0.05")
 MAX_STEPS = 16
 MAX_LLM_CALLS = 14
-REQUIRED_TOOLS = {"search_places", "get_weather_forecast", "search_transport", "fetch_rates"}
+REQUIRED_TOOLS = {"search_guides", "get_weather_forecast", "search_transport", "fetch_rates"}
 
 CheckResults = dict[str, bool | None]
 

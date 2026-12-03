@@ -76,6 +76,17 @@ class FakeChatClient:
         return message, call
 
 
+class FakeGuides:
+    def __init__(self) -> None:
+        self.lookups: list[tuple[str, str, str]] = []
+
+    def lookup(self, place: str, topic: str, focus: str = "") -> str | None:
+        self.lookups.append((place, topic, focus))
+        url = f"https://en.wikivoyage.org/wiki/{place}"
+        header = f"Wikivoyage, {place} ({url}), CC BY-SA"
+        return "\n".join([header, f"{topic} {focus}: {FAKE_PLACES}"])
+
+
 class FakeSearch:
     def __init__(self) -> None:
         self.queries: list[str] = []
@@ -134,11 +145,8 @@ def plan(
 
 
 RESEARCH_CALLS = [
-    {
-        "name": "search_places",
-        "args": {"place": "Lisbon", "kind": "attractions", "focus": "history"},
-    },
-    {"name": "search_places", "args": {"place": "Lisbon", "kind": "restaurants", "focus": ""}},
+    {"name": "search_guides", "args": {"place": "Lisbon", "topic": "see", "focus": "history"}},
+    {"name": "search_guides", "args": {"place": "Lisbon", "topic": "eat", "focus": ""}},
 ]
 LOGISTICS_CALLS = [
     {"name": "get_weather_forecast", "args": {"city": "Lisbon"}},
@@ -170,8 +178,8 @@ def make_service(
     search = FakeSearch()
     deps = GraphDeps(
         client=client,
-        research_tools=make_research_tools(search),
-        logistics_tools=make_logistics_tools(search, fake_forecast),
+        research_tools=make_research_tools(FakeGuides(), search),
+        logistics_tools=make_logistics_tools(FakeGuides(), search, fake_forecast),
         fetch_rates=fake_rates,
         settings=settings,
         today=lambda: TODAY,

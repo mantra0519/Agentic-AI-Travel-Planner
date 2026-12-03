@@ -1,6 +1,5 @@
 import hashlib
 import json
-import os
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,10 +10,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion, Pipeline
 
+from travel_planner.core.groq_http import groq_client, post_with_retry
 from travel_planner.guard.keywords import contains_prompt_injection
 from travel_planner.guard.labels import LABELS, GuardLabel
 
-GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 JUDGE_MODEL = "openai/gpt-oss-20b"
 PROMPT_GUARD_MODEL = "meta-llama/llama-prompt-guard-2-86m"
 USD_PER_M_TOKENS = {JUDGE_MODEL: (0.17, 0.36), PROMPT_GUARD_MODEL: (0.04, 0.04)}
@@ -103,26 +102,6 @@ class ResponseCache:
     def put(self, model: str, text: str, entry: dict) -> None:
         self.entries[self.key(model, text)] = entry
         self.path.write_text(json.dumps(self.entries, indent=1, sort_keys=True))
-
-
-def post_with_retry(client: httpx.Client, payload: dict, attempts: int = 6) -> dict:
-    for attempt in range(attempts):
-        try:
-            response = client.post(GROQ_URL, json=payload)
-        except httpx.TransportError:
-            time.sleep(min(2**attempt, 60))
-            continue
-        if response.status_code != 429:
-            response.raise_for_status()
-            return response.json()
-        wait = float(response.headers.get("retry-after", 2**attempt))
-        time.sleep(min(wait, 60))
-    raise RuntimeError(f"Groq request failed after {attempts} attempts")
-
-
-def groq_client() -> httpx.Client:
-    key = os.environ["GROQ_API_KEY"]
-    return httpx.Client(headers={"Authorization": f"Bearer {key}"}, timeout=60)
 
 
 def call_judge(client: httpx.Client, text: str) -> dict:

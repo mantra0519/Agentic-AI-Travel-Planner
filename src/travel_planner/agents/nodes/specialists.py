@@ -10,6 +10,7 @@ from travel_planner.agents.state import Evidence, PlanState, Step
 from travel_planner.core.llm import ChatClient
 from travel_planner.core.log import logger
 from travel_planner.domain.trip import Constraint, TripRequest
+from travel_planner.observability.tracing import span
 
 ToolCall = dict[str, Any]
 
@@ -31,8 +32,12 @@ def run_tool(tools: dict[str, BaseTool], call: ToolCall) -> str:
     tool = tools.get(call["name"])
     if tool is None:
         return f"Unknown tool {call['name']}"
+    attributes = {"gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": call["name"]}
     try:
-        return str(tool.invoke(call["args"]))
+        with span(f"execute_tool {call['name']}", **attributes):
+            return str(tool.invoke(call["args"]))
+    except LookupError:
+        raise
     except Exception as exc:
         logger.warning("Tool %s failed: %s", call["name"], exc)
         return f"Tool {call['name']} failed: {type(exc).__name__}"
@@ -59,7 +64,8 @@ def collect_evidence(
 
 
 def coverage_key(call: ToolCall) -> tuple[str, str]:
-    return call["name"], str(call["args"].get("kind", ""))
+    args = call["args"]
+    return call["name"], str(args.get("topic") or args.get("kind") or "")
 
 
 def add_missing_coverage(
@@ -92,8 +98,8 @@ def make_specialist_node(
     return specialist
 
 
-def search_call(place: str, kind: str, focus: str) -> ToolCall:
-    return {"name": "search_places", "args": {"place": place, "kind": kind, "focus": focus}}
+def guide_call(place: str, topic: str, focus: str) -> ToolCall:
+    return {"name": "search_guides", "args": {"place": place, "topic": topic, "focus": focus}}
 
 
 def required_research_calls(request: TripRequest) -> list[ToolCall]:
@@ -101,9 +107,9 @@ def required_research_calls(request: TripRequest) -> list[ToolCall]:
     diet = " ".join(c.value for c in request.constraints if c.value in {"vegetarian", "vegan"})
     access = "wheelchair accessible" if Constraint.WHEELCHAIR in request.constraints else ""
     return [
-        search_call(request.destination, "attractions", f"{access} {focus}".strip()),
-        search_call(request.destination, "restaurants", diet),
-        search_call(request.destination, "accommodation", f"{access} affordable".strip()),
+        guide_call(request.destination, "see", f"{access} {focus}".strip()),
+        guide_call(request.destination, "eat", diet),
+        guide_call(request.destination, "sleep", f"{access} affordable".strip()),
     ]
 
 

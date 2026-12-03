@@ -8,9 +8,10 @@ TEST_ENV = {
     "DEV_API_KEY": "",
     "ALLOWED_ORIGINS": "http://localhost:8501",
     "USAGE_DB_PATH": "data/test_usage.db",
-    "GPLACES_API_KEY": "",
     "OPENWEATHERMAP_API_KEY": "test-weather-key",
     "CHECKPOINT_URL": "memory",
+    "TRACE_EXPORTER": "none",
+    "TOOLS_TRANSPORT": "local",
     "CRITIC_LLM_ENABLED": "true",
 }
 

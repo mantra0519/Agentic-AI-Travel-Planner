@@ -40,3 +40,11 @@ Remaining after these fixes, shown to the traveller at the approval step rather 
 
 - The first live recording of the 30-case golden set ran out of Groq's free daily allowance (200,000 tokens for gpt-oss-120b) after four full plans, because development runs earlier that day had used most of it. Failed runs no longer save a cassette, and `make eval` records only the missing cases, so the remainder can be recorded after the rolling window frees up without repeating work.
 - "Somewhere warm sounds nice" was expected to produce a clarification but the guard blocked it as off-topic with a reply asking where and for how long. Both are acceptable, so the case now accepts either outcome.
+
+## 2026-12-03: retrieval, MCP and tracing
+
+- Google Places needs a billing account, so it was removed. The researcher now cites Wikivoyage (CC BY-SA) through `search_guides`, which retrieves from the destination's guide page and falls back to Tavily web search when a destination is not indexed.
+- The first Wikivoyage download hit HTTP 429 after ten pages at two requests per second. The downloader now waits 1.5 seconds between requests, honours `Retry-After`, and appends each page to disk so a rerun resumes instead of starting over.
+- The eval judge imported the Groq HTTP helper from the guard baselines module, which imports scikit-learn. scikit-learn is only in the optional `ml` group, so the CI eval gate would have failed on import. The helper moved to `core/groq_http.py`.
+- Changing the researcher's tools made the four recorded plan cassettes stale. The specialist's tool wrapper caught every exception, including the cassette's "no recording for this call" error, so a stale replay would have continued with "tool failed" evidence instead of failing. Missing recordings now propagate, and the stale cassettes were removed to be recorded again.
+- An MCP tool that returns a Python list can reach the client as one content block per item. The forecast and rate tools now return a JSON string, so the client always parses a single document.

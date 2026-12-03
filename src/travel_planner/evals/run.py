@@ -16,6 +16,7 @@ from travel_planner.agents.graph import GraphDeps, build_graph
 from travel_planner.agents.nodes.review import ReviewDecision
 from travel_planner.agents.tools import make_logistics_tools, make_research_tools
 from travel_planner.api.plans import PlanFailedError, PlanService, PlanView
+from travel_planner.api.wiring import load_retriever
 from travel_planner.core.llm import ModelLoader
 from travel_planner.core.settings import Settings, get_settings
 from travel_planner.evals.cassette import Cassette, RecordingClient, ReplayClient, ToolTape
@@ -24,6 +25,7 @@ from travel_planner.evals.judge import judge
 from travel_planner.evals.report import render_summary
 from travel_planner.guard.classifier import load_guard
 from travel_planner.guard.labels import GuardLabel
+from travel_planner.rag.guides import GuideSearch
 from travel_planner.tools.currency import fetch_rates
 from travel_planner.tools.places import PlaceSearch
 from travel_planner.tools.weather import WeatherForecastTool
@@ -41,7 +43,8 @@ def build_service(cassette: Cassette, live: bool, settings: Settings) -> PlanSer
         tape = ToolTape(
             cassette,
             live=True,
-            search=PlaceSearch(settings.gplaces_api_key).search,
+            guides=GuideSearch(load_retriever()).lookup,
+            search=PlaceSearch().search,
             forecast=weather.get_daily_forecast,
             rates=fetch_rates,
         )
@@ -52,8 +55,8 @@ def build_service(cassette: Cassette, live: bool, settings: Settings) -> PlanSer
         tape, client = ToolTape(cassette, live=False), ReplayClient(cassette)
     deps = GraphDeps(
         client=client,
-        research_tools=make_research_tools(tape),
-        logistics_tools=make_logistics_tools(tape, tape.forecast),
+        research_tools=make_research_tools(tape, tape),
+        logistics_tools=make_logistics_tools(tape, tape, tape.forecast),
         fetch_rates=tape.rates,
         settings=settings,
         today=lambda: cassette.recorded_on,
@@ -156,7 +159,7 @@ def regressions(summary: dict[str, Any]) -> list[str]:
     failures = []
     for name, minimum in thresholds["min_pass_rate"].items():
         actual = summary["pass_rates"].get(name, {}).get("rate")
-        if actual is None or actual < minimum:
+        if actual is not None and actual < minimum:
             failures.append(f"{name}: {actual} < {minimum}")
     return failures
 

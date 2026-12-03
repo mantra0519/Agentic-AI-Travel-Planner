@@ -32,11 +32,13 @@ from travel_planner.api.plans import (
     PlanView,
 )
 from travel_planner.api.wiring import build_plan_service
+from travel_planner.core.llm import ModelLoader
 from travel_planner.core.log import logger, request_id_var
 from travel_planner.core.settings import get_settings
 from travel_planner.guard.classifier import GuardDecision, KeywordGuard, load_guard
 from travel_planner.guard.labels import GuardLabel
 from travel_planner.observability import usage as usage_tracker
+from travel_planner.observability.tracing import configure_tracing, estimated_cost, span
 
 load_dotenv()
 settings = get_settings()
@@ -55,6 +57,7 @@ def _is_dev_request(request: Request) -> bool:
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logger.info("Starting up: building plan graph (provider=%s)", settings.model_provider)
+    logger.info("Tracing exporter: %s", configure_tracing())
     app.state.plans = build_plan_service(settings)
     app.state.guard = load_guard()
     if isinstance(app.state.guard, KeywordGuard):
@@ -89,7 +92,8 @@ async def add_request_id(
     request_id = str(uuid.uuid4())
     token = request_id_var.set(request_id)
     try:
-        response = await call_next(request)
+        with span(f"{request.method} {request.url.path}", **{"http.request_id": request_id}):
+            response = await call_next(request)
     finally:
         request_id_var.reset(token)
     response.headers["X-Request-ID"] = request_id
@@ -165,6 +169,7 @@ def screen(
         status="rejected",
         latency_ms=elapsed_ms(start),
         error=f"guard:{decision.label.value}:{decision.source}",
+        guard_label=decision.label.value,
     )
     raise TravelPlannerException(GUARD_MESSAGES[decision.label], status_code=400)
 
@@ -226,6 +231,17 @@ async def tracked[T](question: str, start: float, work: Awaitable[T]) -> T:
     return result
 
 
+def usage_fields(view: PlanView) -> dict[str, Any]:
+    model = ModelLoader(settings.model_provider).model_name()
+    usage = view.usage
+    return {
+        "plan_id": view.plan_id,
+        "input_tokens": usage.input_tokens,
+        "output_tokens": usage.output_tokens,
+        "cost_usd": estimated_cost(model, usage.input_tokens, usage.output_tokens),
+    }
+
+
 def log_outcome(question: str, start: float, status: str, **extra: Any) -> None:
     usage_tracker.log_request(
         request_id=request_id_var.get(),
@@ -255,7 +271,7 @@ async def create_plan(
     screen(request, query.question, start)
     enforce_daily_cap(request)
     view = await tracked(query.question, start, run_in_slot(plans(request).start, query.question))
-    log_outcome(query.question, start, "success")
+    log_outcome(query.question, start, "success", **usage_fields(view))
     return view
 
 
@@ -290,7 +306,7 @@ async def edit_plan(
     decision = ReviewDecision(action="edit", instructions=edit.instructions)
     work = run_in_slot(plans(request).decide, plan_id, decision)
     view = await tracked(edit.instructions, start, work)
-    log_outcome(edit.instructions, start, "success")
+    log_outcome(edit.instructions, start, "success", **usage_fields(view))
     return view
 
 
@@ -312,7 +328,7 @@ async def query_travel_agent(
     work = run_in_slot(plan_and_approve, plans(request), query.question)
     view = await tracked(query.question, start, work)
     saved_path = save_document(view.markdown) if view.itinerary else None
-    log_outcome(query.question, start, "success", saved_filename=saved_path)
+    log_outcome(query.question, start, "success", saved_filename=saved_path, **usage_fields(view))
     return {
         "answer": view.markdown,
         "saved_as": saved_path,

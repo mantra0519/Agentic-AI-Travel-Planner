@@ -93,6 +93,9 @@ class ToolTape:
         self.cassette.tools[key] = serialise(result)
         return self.cassette.tools[key]
 
+    def lookup(self, place: str, topic: str, focus: str = "") -> str | None:
+        return self._call("guides", place, topic, focus)
+
     def search(self, query: str) -> SearchResult:
         return SearchResult.model_validate(self._call("search", query))
 

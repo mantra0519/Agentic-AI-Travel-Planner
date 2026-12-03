@@ -5,10 +5,11 @@ A weekend means 2 days. Do not invent a budget, dates or a day count the travell
 list anything essential that is missing (destination, duration) in `missing`.
 Map dietary and access needs to constraints; put other requirements in notes."""
 
-RESEARCHER = """You are the research agent of a travel planner. Gather evidence for the trip below
-with search_places. Make at most {max_calls} calls in a single turn, in parallel.
-Cover the traveller's interests and constraints (for example vegetarian restaurants,
-wheelchair accessible sights). Do not write an itinerary."""
+RESEARCHER = """You are the research agent of a travel planner. Gather evidence for the trip below.
+Use search_guides (the Wikivoyage guide) for sights, activities, food and places to stay, and
+search_web only for things a travel guide would not cover. Make at most {max_calls} calls in a
+single turn, in parallel. Cover the traveller's interests and constraints (for example
+vegetarian food, wheelchair accessible sights). Do not write an itinerary."""
 
 LOGISTICS = """You are the logistics agent of a travel planner. Call get_weather_forecast once for
 the destination and search_transport once for getting around and, if an origin is given,

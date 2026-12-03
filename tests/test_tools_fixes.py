@@ -1,8 +1,6 @@
 from datetime import date
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from travel_planner.tools.places import PlaceSearch
 from travel_planner.tools.weather import WeatherForecastTool, summarise_daily
 
@@ -48,37 +46,7 @@ def test_empty_forecast_gives_no_days() -> None:
     assert summarise_daily({}) == []
 
 
-def _search_with(google_result: object) -> tuple[PlaceSearch, MagicMock]:
-    search = PlaceSearch(None)
-    search.google = MagicMock()
-    if isinstance(google_result, Exception):
-        search.google.run.side_effect = google_result
-    else:
-        search.google.run.return_value = google_result
-    return search, MagicMock(return_value="Belem Tower")
-
-
-@pytest.mark.parametrize(
-    "google_result",
-    ["", "Google Places did not find any places that match the description", RuntimeError("quota")],
-)
-def test_empty_or_failing_google_falls_back_to_web_search(google_result: object) -> None:
-    search, tavily = _search_with(google_result)
-    with patch("travel_planner.tools.places.tavily_answer", tavily):
-        result = search.search("attractions in Lisbon")
-    assert result.provider == "tavily"
-    assert result.text == "Belem Tower"
-
-
-def test_google_result_is_used_when_present() -> None:
-    search, tavily = _search_with("1. Castelo de Sao Jorge")
-    with patch("travel_planner.tools.places.tavily_answer", tavily):
-        result = search.search("attractions in Lisbon")
-    assert result.provider == "google_places"
-    tavily.assert_not_called()
-
-
-def test_without_google_key_only_web_search_is_used() -> None:
+def test_web_search_uses_tavily_answer() -> None:
     with patch("travel_planner.tools.places.tavily_answer", return_value="Alfama"):
-        result = PlaceSearch(None).search("attractions in Lisbon")
+        result = PlaceSearch().search("attractions in Lisbon")
     assert (result.provider, result.text) == ("tavily", "Alfama")

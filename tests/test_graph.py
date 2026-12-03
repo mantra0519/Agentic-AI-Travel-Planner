@@ -32,9 +32,9 @@ def test_happy_path_routes_through_specialists_and_waits_for_approval() -> None:
     assert view.status == "awaiting_approval"
     assert nodes(view) == ["parse", "researcher", "logistics", "planner", "budget", "critic"]
     assert [e for e in view.usage.tool_calls] == [
-        "search_places",
-        "search_places",
-        "search_places",
+        "search_guides",
+        "search_guides",
+        "search_guides",
         "get_weather_forecast",
         "search_transport",
         "fetch_rates",
@@ -140,8 +140,8 @@ def test_researcher_without_tool_calls_uses_default_queries() -> None:
     view = make_service(client).start("Plan 2 days in Lisbon")
 
     researcher = next(step for step in view.steps if step.node == "researcher")
-    assert researcher.tool_calls == ["search_places"] * 3
-    assert "accommodation" in researcher.note
+    assert researcher.tool_calls == ["search_guides"] * 3
+    assert "sleep" in researcher.note
 
 
 def test_decide_rejects_unknown_and_finished_plans() -> None:
@@ -210,8 +210,8 @@ def test_missing_required_searches_are_added_after_model_calls() -> None:
     view = make_service(client).start("Plan 2 days in Lisbon")
 
     researcher = next(step for step in view.steps if step.node == "researcher")
-    assert researcher.tool_calls == ["search_places"] * 3
-    assert researcher.note == "added required calls: [('search_places', 'accommodation')]"
+    assert researcher.tool_calls == ["search_guides"] * 3
+    assert researcher.note == "added required calls: [('search_guides', 'sleep')]"
 
 
 def test_plan_without_lodging_is_repaired() -> None:

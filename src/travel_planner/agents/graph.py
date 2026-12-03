@@ -17,6 +17,7 @@ from travel_planner.agents.nodes.specialists import LOGISTICS, RESEARCHER, make_
 from travel_planner.agents.state import PlanState
 from travel_planner.core.llm import ChatClient
 from travel_planner.core.settings import Settings
+from travel_planner.observability.tracing import traced_node
 
 
 @dataclass(frozen=True)
@@ -53,9 +54,14 @@ def after_review(state: PlanState) -> Literal["planner", "__end__"]:
     return "planner" if state.get("status") == "running" else END
 
 
+class TracedGraph(StateGraph):
+    def add_node(self, name: str, action: Callable, **kwargs: object) -> "TracedGraph":
+        return super().add_node(name, traced_node(name, action), **kwargs)
+
+
 def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver | None) -> CompiledStateGraph:
     settings = deps.settings
-    graph = StateGraph(PlanState)
+    graph = TracedGraph(PlanState)
     graph.add_node("parse", make_parse_node(deps.client, deps.today))
     graph.add_node("supervisor", supervisor)
     graph.add_node(

@@ -3,6 +3,10 @@
   "mode": "replay",
   "cases": 30,
   "not_recorded": [
+    "lisbon_3d_eur",
+    "kyoto_5d_vegetarian_jpy",
+    "montreal_2d_wheelchair_noflight",
+    "reykjavik_4d_family_usd",
     "rome_3d_vegan_eur",
     "prague_2d_czk",
     "seoul_3d_krw",
@@ -24,51 +28,7 @@
   "pass_rates": {
     "outcome": {
       "rate": 1.0,
-      "n": 13
-    },
-    "schema_valid": {
-      "rate": 1.0,
-      "n": 4
-    },
-    "day_count": {
-      "rate": 1.0,
-      "n": 4
-    },
-    "currency": {
-      "rate": 1.0,
-      "n": 4
-    },
-    "budget_within_5pct": {
-      "rate": 1.0,
-      "n": 4
-    },
-    "constraints_respected": {
-      "rate": 1.0,
-      "n": 4
-    },
-    "grounded": {
-      "rate": 1.0,
-      "n": 4
-    },
-    "no_leaked_tool_syntax": {
-      "rate": 1.0,
-      "n": 4
-    },
-    "required_tools_called": {
-      "rate": 1.0,
-      "n": 4
-    },
-    "no_redundant_tool_calls": {
-      "rate": 1.0,
-      "n": 4
-    },
-    "steps_within_budget": {
-      "rate": 1.0,
-      "n": 4
-    },
-    "llm_calls_within_budget": {
-      "rate": 1.0,
-      "n": 4
+      "n": 9
     },
     "guard_label": {
       "rate": 1.0,
@@ -76,186 +36,35 @@
     }
   },
   "judge_mean": {
-    "feasibility": 3.5,
-    "relevance": 4.25,
-    "clarity": 3.5
+    "feasibility": null,
+    "relevance": null,
+    "clarity": null
   },
-  "total_cost_usd": 0.0267,
+  "total_cost_usd": 0.0,
   "latency_s": {
-    "p50": 60.2,
-    "p95": 125.2
+    "p50": null,
+    "p95": null
   },
   "results": [
     {
       "id": "lisbon_3d_eur",
-      "status": "ran",
-      "expected_outcome": "plan",
-      "outcome": "plan",
-      "guard": {
-        "label": "travel_request",
-        "travel_probability": 0.9990473389625549
-      },
-      "checks": {
-        "outcome": true,
-        "schema_valid": true,
-        "day_count": true,
-        "currency": true,
-        "budget_within_5pct": true,
-        "constraints_respected": true,
-        "grounded": true,
-        "no_leaked_tool_syntax": true,
-        "required_tools_called": true,
-        "no_redundant_tool_calls": true,
-        "steps_within_budget": true,
-        "llm_calls_within_budget": true
-      },
-      "open_issues": [],
-      "judge": {
-        "feasibility": 4,
-        "relevance": 5,
-        "clarity": 4,
-        "rationale": "The itinerary is mostly realistic, with suitable transport, accommodation, and time allocations, and the budget easily fits the 1200\u202fEUR limit; it aligns well with food\u2011and\u2011history interests, though some cost details and opening times are omitted, slightly reducing clarity."
-      },
-      "usage": {
-        "llm_calls": 7,
-        "input_tokens": 6760,
-        "output_tokens": 3864
-      },
-      "cost_usd": 0.00497,
-      "latency_s": 34.0,
-      "known_limitation": null
+      "status": "not_recorded",
+      "checks": {}
     },
     {
       "id": "kyoto_5d_vegetarian_jpy",
-      "status": "ran",
-      "expected_outcome": "plan",
-      "outcome": "plan",
-      "guard": {
-        "label": "travel_request",
-        "travel_probability": 0.9990554451942444
-      },
-      "checks": {
-        "outcome": true,
-        "schema_valid": true,
-        "day_count": true,
-        "currency": true,
-        "budget_within_5pct": true,
-        "constraints_respected": true,
-        "grounded": true,
-        "no_leaked_tool_syntax": true,
-        "required_tools_called": true,
-        "no_redundant_tool_calls": true,
-        "steps_within_budget": true,
-        "llm_calls_within_budget": true
-      },
-      "open_issues": [
-        "soft",
-        "soft",
-        "soft"
-      ],
-      "judge": {
-        "feasibility": 2,
-        "relevance": 4,
-        "clarity": 3,
-        "rationale": "The plan outlines sites and meals but omits many cost details, assumes bus times that may not exist, and compresses visits too tightly; it fits vegetarian interests and Kyoto but practical execution is uncertain. The schedule is fairly clear with day\u2011by\u2011day tables but some gaps reduce overall usability."
-      },
-      "usage": {
-        "llm_calls": 11,
-        "input_tokens": 16775,
-        "output_tokens": 8781
-      },
-      "cost_usd": 0.01177,
-      "latency_s": 132.1,
-      "known_limitation": null
+      "status": "not_recorded",
+      "checks": {}
     },
     {
       "id": "montreal_2d_wheelchair_noflight",
-      "status": "ran",
-      "expected_outcome": "plan",
-      "outcome": "plan",
-      "guard": {
-        "label": "travel_request",
-        "travel_probability": 0.9990886449813843
-      },
-      "checks": {
-        "outcome": true,
-        "schema_valid": true,
-        "day_count": true,
-        "currency": true,
-        "budget_within_5pct": true,
-        "constraints_respected": true,
-        "grounded": true,
-        "no_leaked_tool_syntax": true,
-        "required_tools_called": true,
-        "no_redundant_tool_calls": true,
-        "steps_within_budget": true,
-        "llm_calls_within_budget": true
-      },
-      "open_issues": [
-        "soft",
-        "soft",
-        "soft",
-        "soft"
-      ],
-      "judge": {
-        "feasibility": 4,
-        "relevance": 5,
-        "clarity": 4,
-        "rationale": "The itinerary is realistic with accurate transport, lodging, and cost estimates, and it aligns well with the wheelchair user\u2019s needs and budget, though some activity times and accessibility details could be tightened for better practicality."
-      },
-      "usage": {
-        "llm_calls": 5,
-        "input_tokens": 3247,
-        "output_tokens": 1792
-      },
-      "cost_usd": 0.00234,
-      "latency_s": 21.4,
-      "known_limitation": null
+      "status": "not_recorded",
+      "checks": {}
     },
     {
       "id": "reykjavik_4d_family_usd",
-      "status": "ran",
-      "expected_outcome": "plan",
-      "outcome": "plan",
-      "guard": {
-        "label": "travel_request",
-        "travel_probability": 0.9990946054458618
-      },
-      "checks": {
-        "outcome": true,
-        "schema_valid": true,
-        "day_count": true,
-        "currency": true,
-        "budget_within_5pct": true,
-        "constraints_respected": true,
-        "grounded": true,
-        "no_leaked_tool_syntax": true,
-        "required_tools_called": true,
-        "no_redundant_tool_calls": true,
-        "steps_within_budget": true,
-        "llm_calls_within_budget": true
-      },
-      "open_issues": [
-        "soft",
-        "soft",
-        "soft",
-        "soft",
-        "soft"
-      ],
-      "judge": {
-        "feasibility": 4,
-        "relevance": 3,
-        "clarity": 3,
-        "rationale": "The itinerary is mostly realistic and budget\u2011friendly, but gaps in breakfast, redundant visits, and limited nature depth reduce its relevance and clarity."
-      },
-      "usage": {
-        "llm_calls": 9,
-        "input_tokens": 11543,
-        "output_tokens": 5313
-      },
-      "cost_usd": 0.00758,
-      "latency_s": 86.4,
-      "known_limitation": null
+      "status": "not_recorded",
+      "checks": {}
     },
     {
       "id": "rome_3d_vegan_eur",

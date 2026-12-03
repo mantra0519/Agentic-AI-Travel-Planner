@@ -2,7 +2,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from fakes import FakeSearch, fake_forecast, fake_rates, make_client, plan
+from fakes import FakeGuides, FakeSearch, fake_forecast, fake_rates, make_client, plan
 from langgraph.checkpoint.memory import InMemorySaver
 
 from travel_planner.agents.checkpoint import serializer
@@ -21,8 +21,8 @@ EXPECT = {"outcome": "plan", "days": 2, "currency": "EUR", "budget": 500}
 def service_for(client, tape: ToolTape, cassette: Cassette) -> PlanService:
     deps = GraphDeps(
         client=client,
-        research_tools=make_research_tools(tape),
-        logistics_tools=make_logistics_tools(tape, tape.forecast),
+        research_tools=make_research_tools(tape, tape),
+        logistics_tools=make_logistics_tools(tape, tape, tape.forecast),
         fetch_rates=tape.rates,
         settings=Settings(groq_api_key="test"),
         today=lambda: cassette.recorded_on,
@@ -38,7 +38,12 @@ def test_replay_reproduces_a_recorded_run(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(cassette_module, "CASSETTE_DIR", tmp_path)
     recorded = Cassette(case_id="lisbon", recorded_on=date(2026, 12, 2))
     tape = ToolTape(
-        recorded, live=True, search=FakeSearch().search, forecast=fake_forecast, rates=fake_rates
+        recorded,
+        live=True,
+        guides=FakeGuides().lookup,
+        search=FakeSearch().search,
+        forecast=fake_forecast,
+        rates=fake_rates,
     )
     live_service = service_for(RecordingClient(make_client([plan()]), recorded), tape, recorded)
     live_view = plan_and_approve(live_service, "Plan 2 days in Lisbon")
