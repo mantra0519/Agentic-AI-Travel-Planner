@@ -1,0 +1,41 @@
+{
+ "case_id": "no_destination",
+ "recorded_on": "2026-12-02",
+ "latency_s": 52.9,
+ "llm": [
+  {
+   "node": "parse",
+   "output": {
+    "is_travel_request": false,
+    "destination": null,
+    "origin": null,
+    "start_date": null,
+    "end_date": null,
+    "num_days": null,
+    "adults": 1,
+    "children": 0,
+    "budget_amount": null,
+    "budget_currency": null,
+    "interests": [],
+    "constraints": [],
+    "notes": null,
+    "missing": [
+     "destination",
+     "origin",
+     "start_date",
+     "duration (num_days or end_date)",
+     "interests"
+    ]
+   },
+   "call": {
+    "node": "parse",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 504,
+    "output_tokens": 159,
+    "latency_ms": 52928,
+    "tool_calls": []
+   }
+  }
+ ],
+ "tools": {}
+}

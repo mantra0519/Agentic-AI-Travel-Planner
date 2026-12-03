@@ -1,0 +1,14 @@
+min_pass_rate:
+  outcome: 0.85
+  guard_label: 0.85
+  schema_valid: 1.0
+  day_count: 0.9
+  currency: 0.9
+  budget_within_5pct: 0.85
+  constraints_respected: 0.85
+  grounded: 0.75
+  no_leaked_tool_syntax: 1.0
+  required_tools_called: 1.0
+  no_redundant_tool_calls: 0.9
+  steps_within_budget: 0.9
+  llm_calls_within_budget: 0.9

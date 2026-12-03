@@ -1,22 +1,11 @@
 services:
-  backend:
-    build: .
-    env_file: .env
-    ports:
-      - "8000:8000"
-    volumes:
-      - ./output:/app/output
-      - ./logs:/app/logs
-      - ./data:/app/data
-    command: uvicorn main:app --host 0.0.0.0 --port 8000
-
-  frontend:
+  app:
     build: .
     env_file: .env
     environment:
-      BACKEND_URL: "http://backend:8000"
+      TRACE_EXPORTER: console
     ports:
-      - "8501:8501"
-    depends_on:
-      - backend
-    command: streamlit run streamlit_app.py --server.address=0.0.0.0 --server.port=8501
+      - "8000:8000"
+    volumes:
+      - ./state:/app/state
+      - ./output:/app/output

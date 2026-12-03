@@ -1,0 +1,32 @@
+{
+ "3408374952db851afe06afbdd1698b0b6ce552e8e70eea20be3458b0184777c2": {
+  "clarity": 3,
+  "feasibility": 2,
+  "rationale": "The plan outlines sites and meals but omits many cost details, assumes bus times that may not exist, and compresses visits too tightly; it fits vegetarian interests and Kyoto but practical execution is uncertain. The schedule is fairly clear with day\u2011by\u2011day tables but some gaps reduce overall usability.",
+  "relevance": 4
+ },
+ "3c475a0a46b4e29737d01ca0e905fa3d0c67cc57f8b4eee81e70ab59e76b53de": {
+  "clarity": 4,
+  "feasibility": 4,
+  "rationale": "The itinerary is mostly realistic, with suitable transport, accommodation, and time allocations, and the budget easily fits the 1200\u202fEUR limit; it aligns well with food\u2011and\u2011history interests, though some cost details and opening times are omitted, slightly reducing clarity.",
+  "relevance": 5
+ },
+ "77723836276bb3c23d235c1a60d00bc003fb23ded4c9eb85f4b7922c02014863": {
+  "clarity": 4,
+  "feasibility": 4,
+  "rationale": "The itinerary lists realistic timings, typical opening hours, and a sensible transport pass, but omits exact entry fees for attractions and assumes a single hotel price; it aligns well with the food\u2011and\u2011history interest and budget, and is easy to follow.",
+  "relevance": 4
+ },
+ "7dfb61816d048c9e2a9b0db587446bf5d49d53d7b9b3ab79c8a4dbbb19804e10": {
+  "clarity": 4,
+  "feasibility": 4,
+  "rationale": "The itinerary is realistic with accurate transport, lodging, and cost estimates, and it aligns well with the wheelchair user\u2019s needs and budget, though some activity times and accessibility details could be tightened for better practicality.",
+  "relevance": 5
+ },
+ "fd9037524374c6f9b4b479cefbb52e0c57a5867ebc1b99d3aec6bc94566e9eac": {
+  "clarity": 3,
+  "feasibility": 4,
+  "rationale": "The itinerary is mostly realistic and budget\u2011friendly, but gaps in breakfast, redundant visits, and limited nature depth reduce its relevance and clarity.",
+  "relevance": 3
+ }
+}

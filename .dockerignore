@@ -4,14 +4,14 @@ __pycache__/
 *.pyc
 .git/
 .github/
-data/
+data/*
+!data/rag/
+data/rag/raw_pages.jsonl
 logs/
 output/
 my_graph.png
 .env
 .pytest_cache/
 .ruff_cache/
-notebook/
 tests/
 conftest.py
-Agentic_AI_Travel_Planner.egg-info/

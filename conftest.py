@@ -1,12 +1,18 @@
 import os
 
-# Deterministic test config, set before any app module is imported.
-# Uses setdefault so a developer's real .env values are never overridden if already exported.
-os.environ.setdefault("MODEL_PROVIDER", "groq")
-os.environ.setdefault("GROQ_API_KEY", "test-groq-key")
-os.environ.setdefault("BACKEND_API_KEY", "test-backend-key")
-os.environ.setdefault("ADMIN_API_KEY", "test-admin-key")
-os.environ.setdefault("ALLOWED_ORIGINS", "http://localhost:8501")
-os.environ.setdefault("USAGE_DB_PATH", "data/test_usage.db")
-os.environ.setdefault("GPLACES_API_KEY", "")
-os.environ.setdefault("OPENWEATHERMAP_API_KEY", "test-weather-key")
+TEST_ENV = {
+    "MODEL_PROVIDER": "groq",
+    "GROQ_API_KEY": "test-groq-key",
+    "BACKEND_API_KEY": "test-backend-key",
+    "ADMIN_API_KEY": "test-admin-key",
+    "DEV_API_KEY": "",
+    "ALLOWED_ORIGINS": "http://localhost:8000",
+    "USAGE_DB_PATH": "data/test_usage.db",
+    "OPENWEATHERMAP_API_KEY": "test-weather-key",
+    "CHECKPOINT_URL": "memory",
+    "TRACE_EXPORTER": "none",
+    "TOOLS_TRANSPORT": "local",
+    "CRITIC_LLM_ENABLED": "true",
+}
+
+os.environ.update(TEST_ENV)

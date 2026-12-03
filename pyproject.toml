@@ -1,15 +1,73 @@
 [project]
-name = "Agentic_AI_Travel_Planner"
-version = "0.1.0"
-description = "Add your description here"
+name = "travel-planner"
+version = "0.2.0"
+description = "Multi-agent travel planner with grounded retrieval, a fine-tuned input guard and an evaluation suite."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.12,<3.13"
 dependencies = [
-    "pandas>=2.3.0",
+    "bm25s>=0.2,<1",
+    "cachetools>=7.1,<8",
+    "fastapi>=0.139,<1",
+    "fastembed>=0.6,<1",
+    "httpx>=0.28,<1",
+    "jinja2>=3.1,<4",
+    "langchain-core>=1.4,<2",
+    "langchain-groq>=1.1,<2",
+    "langchain-mcp-adapters>=0.1,<1",
+    "langchain-openai>=1.3,<2",
+    "langchain-tavily>=0.2.18,<0.3",
+    "langgraph>=1.2,<2",
+    "langgraph-checkpoint-sqlite>=3,<4",
+    "mcp>=1.10,<2",
+    "numpy>=2.0,<3",
+    "onnxruntime>=1.20,<2",
+    "opentelemetry-api>=1.30,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.30,<2",
+    "opentelemetry-sdk>=1.30,<2",
+    "pandas>=2.2,<3",
+    "pyarrow>=18,<30",
+    "pydantic>=2.13,<3",
+    "pydantic-settings>=2.14,<3",
+    "python-dotenv>=1.0,<2",
+    "python-multipart>=0.0.20,<1",
+    "pyyaml>=6.0,<7",
+    "requests>=2.34,<3",
+    "slowapi>=0.1.10,<0.2",
+    "tenacity>=9.1,<10",
+    "tokenizers>=0.21,<1",
+    "uvicorn>=0.51,<1",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=9.1,<10",
+    "pytest-mock>=3.15,<4",
+    "ruff>=0.15,<0.16",
+]
+ml = [
+    "huggingface-hub>=0.30,<2",
+    "mlflow>=2.20,<4",
+    "onnx>=1.17,<2",
+    "scikit-learn>=1.6,<2",
+    "tabulate>=0.9,<1",
+    "torch>=2.5,<3",
+    "transformers>=4.50,<6",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/travel_planner"]
+
 [tool.ruff]
-exclude = ["notebook", "venv", ".venv"]
+target-version = "py312"
+line-length = 100
+extend-exclude = ["venv"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "UP", "B", "SIM", "PT", "RUF", "ERA"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

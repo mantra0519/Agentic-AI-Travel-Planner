@@ -1,0 +1,454 @@
+{
+ "case_id": "lisbon_3d_eur",
+ "recorded_on": "2026-12-02",
+ "latency_s": 9.2,
+ "llm": [
+  {
+   "node": "parse",
+   "output": {
+    "is_travel_request": true,
+    "destination": "Lisbon",
+    "origin": null,
+    "start_date": null,
+    "end_date": null,
+    "num_days": 3,
+    "adults": 2,
+    "children": 0,
+    "budget_amount": 1200.0,
+    "budget_currency": "EUR",
+    "interests": [
+     "food",
+     "history"
+    ],
+    "constraints": [],
+    "notes": null,
+    "missing": [
+     "origin",
+     "start_date",
+     "end_date"
+    ]
+   },
+   "call": {
+    "node": "parse",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 526,
+    "output_tokens": 196,
+    "latency_ms": 918,
+    "tool_calls": []
+   }
+  },
+  {
+   "node": "researcher",
+   "output": [
+    {
+     "name": "search_guides",
+     "args": {
+      "focus": "history",
+      "place": "Lisbon",
+      "topic": "see"
+     }
+    }
+   ],
+   "call": {
+    "node": "researcher",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 397,
+    "output_tokens": 107,
+    "latency_ms": 530,
+    "tool_calls": [
+     "search_guides"
+    ]
+   }
+  },
+  {
+   "node": "logistics",
+   "output": [
+    {
+     "name": "get_weather_forecast",
+     "args": {
+      "city": "Lisbon"
+     }
+    }
+   ],
+   "call": {
+    "node": "logistics",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 293,
+    "output_tokens": 46,
+    "latency_ms": 455,
+    "tool_calls": [
+     "get_weather_forecast"
+    ]
+   }
+  },
+  {
+   "node": "planner",
+   "output": {
+    "feasibility": "feasible",
+    "pushback": null,
+    "days": [
+     {
+      "day_number": 1,
+      "items": [
+       {
+        "start_time": "09:30:00",
+        "place": "Belém Tower",
+        "category": "sight",
+        "description": "Iconic 16th‑century fortress on the Tagus River offering panoramic views of Lisbon.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "12:00:00",
+        "place": "Pastelaria Pastéis de Nata (any pastry shop)",
+        "category": "food",
+        "description": "Sample the famous custard tarts that are a Lisbon specialty.",
+        "cost": {
+         "amount": "15.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "15:00:00",
+        "place": "Central budget hotel (double room)",
+        "category": "lodging",
+        "description": "Overnight stay in a clean, centrally‑located room along tram #28 route.",
+        "cost": {
+         "amount": "55.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S3"
+        ]
+       }
+      ]
+     },
+     {
+      "day_number": 2,
+      "items": [
+       {
+        "start_time": "10:00:00",
+        "place": "Calouste Gulbenkian Museum",
+        "category": "sight",
+        "description": "World‑class art museum housing European and Oriental collections.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "13:30:00",
+        "place": "Traditional restaurant in Chiado",
+        "category": "food",
+        "description": "Enjoy a home‑style Portuguese meal in the historic Chiado neighbourhood.",
+        "cost": {
+         "amount": "30.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "15:00:00",
+        "place": "Central budget hotel (double room)",
+        "category": "lodging",
+        "description": "Second night in the same centrally‑located accommodation.",
+        "cost": {
+         "amount": "55.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S3"
+        ]
+       }
+      ]
+     },
+     {
+      "day_number": 3,
+      "items": [
+       {
+        "start_time": "09:30:00",
+        "place": "Alfama district",
+        "category": "sight",
+        "description": "Wander the narrow, historic streets of Lisbon’s oldest neighbourhood.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "13:00:00",
+        "place": "Seafood strip Rua das Portas de Santo Antão",
+        "category": "food",
+        "description": "Dine on fresh seafood at a local spot popular with residents.",
+        "cost": {
+         "amount": "30.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "15:00:00",
+        "place": "Central budget hotel (double room)",
+        "category": "lodging",
+        "description": "Final night’s accommodation, same hotel as previous nights.",
+        "cost": {
+         "amount": "55.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S3"
+        ]
+       }
+      ]
+     }
+    ],
+    "assumptions": [
+     "Double room in a central budget hotel costs €55 per night (source S3).",
+     "All meals are taken at local eateries costing approximately €15 per adult per meal (based on the guide’s note of meals as cheap as €5 and typical tourist spending).",
+     "Walking is used for intra‑city travel; no paid transport is needed (source S5).",
+     "Opening hours for sights are assumed to be standard 9:00‑18:00 and are open on the travel dates.",
+     "Weather forecast indicates clear skies and mild temperatures (9‑16 °C) so outdoor activities are feasible (source S4)."
+    ]
+   },
+   "call": {
+    "node": "planner",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 2026,
+    "output_tokens": 1158,
+    "latency_ms": 2792,
+    "tool_calls": []
+   }
+  },
+  {
+   "node": "planner",
+   "output": {
+    "feasibility": "feasible",
+    "pushback": null,
+    "days": [
+     {
+      "day_number": 1,
+      "items": [
+       {
+        "start_time": "09:30:00",
+        "place": "Belém Tower",
+        "category": "sight",
+        "description": "Iconic 16th‑century fortress on the Tagus River offering panoramic views of Lisbon.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "12:00:00",
+        "place": "Pastelaria Pastéis de Nata (any pastry shop)",
+        "category": "food",
+        "description": "Sample the famous custard tarts that are a Lisbon specialty.",
+        "cost": {
+         "amount": "15.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "14:00:00",
+        "place": "Navegante Municipal 3‑day pass",
+        "category": "transport",
+        "description": "Unlimited rides on buses, metro and trams for three days.",
+        "cost": {
+         "amount": "20.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S5"
+        ]
+       },
+       {
+        "start_time": "15:30:00",
+        "place": "Central budget hotel (double room)",
+        "category": "lodging",
+        "description": "Overnight stay in a clean, centrally‑located room along tram #28 route.",
+        "cost": {
+         "amount": "55.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S3"
+        ]
+       }
+      ]
+     },
+     {
+      "day_number": 2,
+      "items": [
+       {
+        "start_time": "10:00:00",
+        "place": "Calouste Gulbenkian Museum",
+        "category": "sight",
+        "description": "World‑class art museum housing European and Oriental collections.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "13:30:00",
+        "place": "Traditional restaurant in Chiado",
+        "category": "food",
+        "description": "Enjoy a home‑style Portuguese meal in the historic Chiado neighbourhood.",
+        "cost": {
+         "amount": "30.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "15:30:00",
+        "place": "Central budget hotel (double room)",
+        "category": "lodging",
+        "description": "Second night in the same centrally‑located accommodation.",
+        "cost": {
+         "amount": "55.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S3"
+        ]
+       }
+      ]
+     },
+     {
+      "day_number": 3,
+      "items": [
+       {
+        "start_time": "09:30:00",
+        "place": "Parque Eduardo VII",
+        "category": "sight",
+        "description": "Large park offering great views over the city and a pleasant walking area.",
+        "cost": null,
+        "source_ids": [
+         "S1"
+        ]
+       },
+       {
+        "start_time": "13:00:00",
+        "place": "Seafood strip Rua das Portas de Santo Antão",
+        "category": "food",
+        "description": "Dine on fresh seafood at a local spot popular with residents.",
+        "cost": {
+         "amount": "30.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S2"
+        ]
+       },
+       {
+        "start_time": "15:30:00",
+        "place": "Central budget hotel (double room)",
+        "category": "lodging",
+        "description": "Final night’s accommodation, same hotel as previous nights.",
+        "cost": {
+         "amount": "55.00",
+         "currency": "EUR"
+        },
+        "source_ids": [
+         "S3"
+        ]
+       }
+      ]
+     }
+    ],
+    "assumptions": [
+     "Double room in a central budget hotel costs €55 per night (source S3).",
+     "Meals at recommended local spots cost approx. €15 per person for a pastry tasting and €30 per couple for a sit‑down dinner (source S2).",
+     "A 3‑day public transport pass (Navegante Municipal) costs €20 for the whole party (assumed from typical fare information).",
+     "All attractions are open during typical daytime hours and weather is clear or partly cloudy as forecasted (source S4)."
+    ]
+   },
+   "call": {
+    "node": "planner",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 2605,
+    "output_tokens": 1167,
+    "latency_ms": 2766,
+    "tool_calls": []
+   }
+  },
+  {
+   "node": "critic",
+   "output": {
+    "issues": []
+   },
+   "call": {
+    "node": "critic",
+    "model": "openai/gpt-oss-120b",
+    "input_tokens": 437,
+    "output_tokens": 280,
+    "latency_ms": 710,
+    "tool_calls": []
+   }
+  }
+ ],
+ "tools": {
+  "[\"guides\", \"Lisbon\", \"see\", \"history\"]": "Wikivoyage, Lisbon (https://en.wikivoyage.org/wiki/Lisbon), CC BY-SA\n\nLisbon - See\nIndividual listings can be found in Lisbon's district articles\nLisbon is a city on the water—the River Tagus (Rio Tejo)—built on seven hills that are traversed by trams. This has led to comparisons with San Francisco. To provide access from the southern suburbs, Lisbon has two spectacular bridges. The 25th of April Bridge (Ponte 25 de Abril) combines the design of the San Francisco–Oakland Bay Bridge with the color of the Golden Gate Bridge, and it's often mistaken for the latter. The Vasco da Gama Bridge (Ponte Vasco da Gama), Europe's longest, was built in the 1990s for Expo '98. One of Lisbon's great landmarks, Cristo Rei, a 28 m (92 ft) statue of Christ the King on an 82 m (269 ft) pedestal, isn't even in Lisbon itself, but across the river in Almada, big enough to be easily seen from the capital.\n\nLisbon - See / Northern Lisbon\nThis large expanse of Lisbon has a few sights of interest, including Parque Eduardo VII, the Calouste Gulbenkian Museum, and the zoo.\n\nLisbon - See / Belém\nLisbon's western district is packed with famous monuments, especially along the riverbank. These include the Torre de Belém, the Monument to the Discoveries, and Jerónimos Monastery. Museums include the Navy Museum, the Museu Colecção Berardo, and the National Coach Museum.",
+  "[\"guides\", \"Lisbon\", \"eat\", \"\"]": "Wikivoyage, Lisbon (https://en.wikivoyage.org/wiki/Lisbon), CC BY-SA\n\nLisbon - Eat\nTry the magnificent pastéis de nata at any pastry shop.\nNever ask a taxi driver about which restaurant you should go to – they will take you to an expensive tourist-oriented restaurant, where they will receive a commission.\nYou will find traditional meals served in small coffee shops and restaurants, especially in the old parts of town. Some will be better than others, just check if there are a lot of locals eating there! They will be very cheap (as little as €5 for a full meal) and home-style cooking. The owners probably won't speak English and the menu will probably be in Portuguese only!\n\nLisbon - Eat\nTraditional Portuguese restaurants are in Bairro Alto, scattered abundantly through its quirky narrow streets, and for Portuguese traditional cuisine at its finest, head to the area of Chiado. Tour groups primarily feel at home in Alfama. Tourist traps with laminated menus and meal deals are mostly concentrated in the Baixa area; one exception to this is the Rua das Portas de Santo Antão, a 'seafood strip' northeast from and parallel to Praça dos Restauradores. If you feel like eating with the local people, try the Castelo neighborhood, the smaller family run places serve a fixed daily menu and are not expensive, getting up there by foot will open an appetite, or else go in the elétrico. For a familiar taste at one of the many chain eateries, head to Doca de Santo Amaro (train/tram 15 station Alcantara-Mar) and Parque das Nações (metro Oriental). All the culinary and clubbing kudos is right now concentrated in Doca de Jardim de Tabaco (piece of river waterfront right under Castelo de Sao Jorge). Quality dishes for a high price are in well-to-do Lapa. The Pastel De Nata is one of Portugal's most well known foods, with this delightful custard egg tart best found in Belem.\n\nLisbon - Eat\nIndividual listings can be found in Lisbon's district articles\nPortuguese dining rituals tend to follow the Mediterranean siesta body clock. Most restaurants are very small, family-run and generally inexpensive. Some of them have a sheet on the door with the pratos do dia (dishes of the day) written on it – these dishes are usually cheaper and fresher than the rest of menu there, and unless you're looking for something specific, they're the right choice. During the dinner the waiter will probably bring you some unrequested starter dishes (called couvert); as those are not free, don't feel obliged to touch them and they will not be charged on your bill (but check it!).",
+  "[\"guides\", \"Lisbon\", \"sleep\", \"affordable\"]": "Wikivoyage, Lisbon (https://en.wikivoyage.org/wiki/Lisbon), CC BY-SA\n\nLisbon - Sleep\nIndividual listings can be found in Lisbon's district articles\nFinding a decent sleeping place in the centre should not be a big problem. There is a tourist service centre in the airport, where a room can be booked for you. Expect to pay at least €55 for a double room. If you are in Lisbon for sightseeing (especially for your first visit), the best location is along the route of tram #28 (see official map of the route). This especially works if you are with a baby stroller, as it will save from huge part of hill-climbing.\nLisbon sets high standards for budget accommodation, with numerous clean and active hostels around the city. Prices in the historical center start around €30, and can get cheaper farther out.\n\nLisbon - Get around / Fares and tickets\nIf you plan to be in Lisbon for an extended time (1 week and more), you can purchase an unlimited pass, called Navegante Municipal, that covers buses, metro, and funiculars. It takes 10 days, or if you need it quicker you can pay an extra €5 for next-day delivery at the Carris station in Santo Amaro or at the subway stations in Marques de Pombal, Alameda and Campo Grande. The base price is €7 (Jan 2021) for a hard plastic Lisboa Viva card, plus €30 (Oct 2022) for a one-month unlimited pass in the limits of the city of Lisbon. For $40 (Oct 2022) you can buy a one-month unlimited pass that also includes buses, trains, and other means of transportation across the entire greater Lisbon area, including Setúbal, Cascais, Estoril, Sintra, and Mafra. To obtain either of the mentioned passes, bring a photo ID (passport), passport photos (the stations also have photo vending machines that take passport photos), and cash.\n\nLisbon - Buy\nShops are open a little later than other places in Europe, usually around 09:30-22:00, and the lunch breaks can be quite long, usually from 13:00 to 15:00.\nYou can buy a Lisbon Shopping Card, which gives you 5% to 20% discounts at about 200 major stores in Baixa, Chiado and Av. Liberdade for a period of 24 hours (card costs €3.70) or 72 hours (card costs €5.70).",
+  "[\"forecast\", \"Lisbon\"]": [
+   {
+    "day": "2026-12-03",
+    "temp_min_c": 8.95,
+    "temp_max_c": 13.98,
+    "summary": "clear sky"
+   },
+   {
+    "day": "2026-12-04",
+    "temp_min_c": 8.5,
+    "temp_max_c": 15.12,
+    "summary": "broken clouds"
+   },
+   {
+    "day": "2026-12-05",
+    "temp_min_c": 7.78,
+    "temp_max_c": 15.54,
+    "summary": "clear sky"
+   },
+   {
+    "day": "2026-12-06",
+    "temp_min_c": 8.4,
+    "temp_max_c": 16.2,
+    "summary": "clear sky"
+   },
+   {
+    "day": "2026-12-07",
+    "temp_min_c": 8.75,
+    "temp_max_c": 15.0,
+    "summary": "clear sky"
+   },
+   {
+    "day": "2026-12-08",
+    "temp_min_c": 9.69,
+    "temp_max_c": 9.69,
+    "summary": "few clouds"
+   }
+  ],
+  "[\"guides\", \"Lisbon\", \"get around\", \"\"]": "Wikivoyage, Lisbon (https://en.wikivoyage.org/wiki/Lisbon), CC BY-SA\n\nLisbon - Get around / By foot\nIf your accommodation is in the center of the city, walking is a great alternative. Many of the attractions of the city, such as the Castelo and the Alfama and Bairro Alto districts, are within easy walking distance of the Baixa. Central Lisbon is very intimate and walking is very nice way to get around. However, the city is very hilly, a constant up and down everywhere, and streets and sidewalks are largely covered in cobblestone (some slippery when wet). For visitors with mobility issues, central Lisbon can be challenging.\nIf you become lost or cannot find the location you are looking for, try to locate the nearest Carris bus or tram stop. Most of these stops (not all) have a very good map of the city with your current location clearly marked on the map. All the prominent tourist sites in Lisbon are also shown along with an index at the bottom of the map. A quick consultation with one of these Carris maps should point you back in the right direction.\nYou may also use the funiculars and elevadores. Day passes for public transportation are also valid for those.\nExploring on foot is the best way to see the sights, but be prepared for uneven surfaces and cobblestones.\n\nLisbon - Get around / Other\nTuk tuks are becoming a popular alternative to visit Lisbon. The hills and the narrow streets make them a good option to explore the city. They're easy to find near the points of interest but booking is advisable. Some of the operators are: Tuk Tuk Lisboa, Tuk On Me and Tejo Tourism (which also provides segway tours).\n\nLisbon - Get around / Tram\nThe \"Remodelado\" tram cars, built in the 1930s and extensively modernised in the 90s, are used on all lines. The modern low-floor trams are only used on line 15.\nInstead of paying for a ride on one of the costly tourist buses, try line 28, which winds its way through the \"Old Town\" of Lisbon beginning in Graça then down to the Alfama and to the Baixa then up through Chiado to Bairro Alto, and then down to Campo Ourique, taking you by many of Lisbon's most famous and interesting sites including monuments, churches and gardens. The trip is hilly, noisy and hectic but it affords many beautiful glimpses of the city. And, although the tram can sometimes be overrun with tourists, you will definitely get a flavour of the locals, as many Lisboetas commute daily on these historical trams. Tickets cost €1.30 if paid by \"Navegante\" card and €2.90 if purchased on-board or at a vending machine (these machines do not accept bills, and are sometime even out of change, so make sure you have the correct change!). From start to finish the ride takes around 30 minutes. Beware of pickpockets!",
+  "[\"rates\", \"EUR\", [\"EUR\"]]": {
+   "base": "EUR",
+   "rates": {},
+   "as_of": null
+  }
+ }
+}

@@ -1,0 +1,354 @@
+- id: q01
+  query: What are some historic and natural sites to visit in Mallorca, including
+    the old town of Palma, churches, Valldemossa Charterhouse, and nearby nature reserves?
+  place: Mallorca
+  relevant:
+  - wv:mallorca#see:0
+- id: q02
+  query: What should a solo traveler in Taipei be aware of regarding safety and local
+    regulations?
+  place: Taipei
+  relevant:
+  - wv:taipei#stay-safe:0
+- id: q03
+  query: What are the main differences in tourist crowds and experiences between southern
+    and northern Tenerife?
+  place: Tenerife
+  relevant:
+  - wv:tenerife#understand:1
+- id: q04
+  query: Where in Lisbon can I experience traditional fado music while enjoying drinks,
+    and what should I expect in terms of price and atmosphere?
+  place: Lisbon
+  relevant:
+  - wv:lisbon#drink:1
+- id: q05
+  query: What types of food are popular in Denver and where can I find good Mexican
+    and Southeast Asian restaurants?
+  place: Denver
+  relevant:
+  - wv:denver#eat:0
+- id: q06
+  query: What are the best places to enjoy beach activities and walking trails around
+    Cairns?
+  place: Cairns
+  relevant:
+  - wv:cairns#do:1
+- id: q07
+  query: What are the best places to stay in Athens if I want to be near Plaka yet
+    also enjoy a coastal view?
+  place: Athens
+  relevant:
+  - wv:athens#sleep:0
+- id: q08
+  query: What should I know about bringing my own wine and tipping etiquette when
+    dining in Montreal?
+  place: Montreal
+  relevant:
+  - wv:montreal#eat:1
+- id: q09
+  query: Where can I find a place with good burgers and a 360° view of Malé during
+    Ramadan?
+  place: Malé
+  relevant:
+  - wv:mal#eat:0
+- id: q10
+  query: What is the best way to view Victoria Falls from the Zimbabwe side and what
+    are the park fees?
+  place: Victoria Falls
+  relevant:
+  - wv:victoria-falls#see:0
+- id: q11
+  query: What’s the best way to sample local ales and whisky while avoiding the pricey
+    spots in Edinburgh?
+  place: Edinburgh
+  relevant:
+  - wv:edinburgh#drink:1
+- id: q12
+  query: Where in Victoria, British Columbia can I find a lively gay bar with drag
+    shows and karaoke, and a nearby spot that hosts a popular rock cover band after
+    midnight?
+  place: Victoria (British Columbia)
+  relevant:
+  - wv:victoria-british-columbia#drink:2
+- id: q13
+  query: How can I use the pilgrim buses in Lhasa to reach nearby monasteries such
+    as Tsurphu Gompa or Ganden Gompa?
+  place: Lhasa
+  relevant:
+  - wv:lhasa#get-around:1
+- id: q14
+  query: What are the best ways to reach Skakavac Waterfall near Sarajevo and what
+    can I expect on the trip?
+  place: Sarajevo
+  relevant:
+  - wv:sarajevo#do:3
+- id: q15
+  query: What should I consider when looking for a hotel in San Francisco, and are
+    there cheaper options near the airport?
+  place: San Francisco
+  relevant:
+  - wv:san-francisco#sleep:1
+- id: q16
+  query: What are some popular nightlife spots in Paris for a night out with drinks
+    and dancing?
+  place: Paris
+  relevant:
+  - wv:paris#drink:0
+- id: q17
+  query: What are some recommended places to go out for drinks or nightlife in Cape
+    Town, especially around Long Street?
+  place: Cape Town
+  relevant:
+  - wv:cape-town#drink:0
+- id: q18
+  query: In Marrakech, how can I ensure I pay the correct price for fresh orange juice
+    when buying it from street vendors?
+  place: Marrakech
+  relevant:
+  - wv:marrakech#drink:0
+- id: q19
+  query: What is a good plan for visiting the Valley of the Kings in Luxor, including
+    timing, ticket options, and nearby activities?
+  place: Luxor
+  relevant:
+  - wv:luxor#do:0
+- id: q20
+  query: What are the must-try street foods and best neighborhoods to experience Osaka’s
+    culinary scene?
+  place: Osaka
+  relevant:
+  - wv:osaka#eat:0
+- id: q21
+  query: In Berlin, should I bring cash for a dinner reservation or can I rely on
+    my debit or credit card?
+  place: Berlin
+  relevant:
+  - wv:berlin#eat:2
+- id: q22
+  query: What makes Zagreb a popular destination for tourists, especially during its
+    December festival?
+  place: Zagreb
+  relevant:
+  - wv:zagreb#understand:0
+- id: q23
+  query: What should a traveler in Luang Prabang know about exploring the Chompet
+    river area and visiting local saunas nearby?
+  place: Luang Prabang
+  relevant:
+  - wv:luang-prabang#do:1
+- id: q24
+  query: What adventure sports and wildlife experiences can I enjoy around Grand Baie
+    and the Yemen Natural Reserve in Mauritius?
+  place: Mauritius
+  relevant:
+  - wv:mauritius#do:2
+- id: q25
+  query: What’s the best way to get around Hamburg, especially if I want to visit
+    both downtown and the outlying districts?
+  place: Hamburg
+  relevant:
+  - wv:hamburg#get-around:0
+- id: q26
+  query: What budget and mid‑range hotels are available in Jakarta, and where can
+    I find them?
+  place: Jakarta
+  relevant:
+  - wv:jakarta#sleep:0
+- id: q27
+  query: What is the name of the church in Bruges that features Romanesque and Gothic
+    architecture, houses tombs of Charles the Bold and Mary of Burgundy, and contains
+    a Michelangelo sculpture?
+  place: Bruges
+  relevant:
+  - wv:bruges#see:4
+- id: q28
+  query: What significant historical events affected the city of Valencia and its
+    development?
+  place: Valencia
+  relevant:
+  - wv:valencia#understand:1
+- id: q29
+  query: How can I travel from Salzburg’s main train station to the nearby towns of
+    Bad Ischl, Fuschlsee, Freilassing, Oberndorf, or Hallein?
+  place: Salzburg
+  relevant:
+  - wv:salzburg#get-around:1
+- id: q30
+  query: What makes Portland, Oregon a great destination for LGBTQ+ travelers and
+    eco-conscious visitors?
+  place: Portland (Oregon)
+  relevant:
+  - wv:portland-oregon#understand:1
+- id: q31
+  query: How should I plan my accommodation in Buenos Aires, especially if I want
+    to stay in a boutique hotel in the Palermo area?
+  place: Buenos Aires
+  relevant:
+  - wv:buenos-aires#sleep:2
+- id: q32
+  query: What is the crime situation like in Philadelphia and which tourist areas
+    should I avoid or visit to stay safe?
+  place: Philadelphia
+  relevant:
+  - wv:philadelphia#stay-safe:0
+- id: q33
+  query: What are some of the best ways to experience the Danube and its famous bridges
+    when visiting Budapest?
+  place: Budapest
+  relevant:
+  - wv:budapest#see:0
+- id: q34
+  query: What should I know about nightlife and drinking costs in Reykjavík?
+  place: Reykjavík
+  relevant:
+  - wv:reykjav-k#drink:0
+- id: q35
+  query: What are some popular pubs and cocktail bars to visit in Geneva for a relaxed
+    evening with good food and drinks?
+  place: Geneva
+  relevant:
+  - wv:geneva#drink:1
+- id: q36
+  query: What should I keep in mind for my personal safety when traveling to Dakar,
+    Senegal?
+  place: Dakar
+  relevant:
+  - wv:dakar#stay-safe:2
+- id: q37
+  query: What are some must-see historical sites in Cairo that showcase its Islamic
+    and Coptic heritage?
+  place: Cairo
+  relevant:
+  - wv:cairo#see:2
+- id: q38
+  query: What is the most iconic square to visit in Havana that features a large statue
+    of José Martí and a mural of Che Guevara?
+  place: Havana
+  relevant:
+  - wv:havana#see:2
+- id: q39
+  query: What are the proper ways to use chopsticks and behave at the table when dining
+    in Hong Kong?
+  place: Hong Kong
+  relevant:
+  - wv:hong-kong#eat:2
+- id: q40
+  query: What safety concerns should I be aware of when visiting Helsinki?
+  place: Helsinki
+  relevant:
+  - wv:helsinki#stay-safe:0
+- id: q41
+  query: How can I bring my pet to the theme parks in Orlando and what accommodations
+    are available for service animals?
+  place: Orlando
+  relevant:
+  - wv:orlando#stay-safe:3
+- id: q42
+  query: What are some notable landmarks to visit in Madrid that showcase its architectural
+    and historical diversity?
+  place: Madrid
+  relevant:
+  - wv:madrid#see:3
+- id: q43
+  query: What historical event is Gdańsk famous for in the context of Poland's move
+    away from communism?
+  place: Gdańsk
+  relevant:
+  - wv:gda-sk#understand:1
+- id: q44
+  query: What water sports and events can I participate in while visiting Phuket?
+  place: Phuket
+  relevant:
+  - wv:phuket#do:0
+- id: q45
+  query: What are the best ways to get around London as a tourist?
+  place: London
+  relevant:
+  - wv:london#get-around:0
+- id: q46
+  query: What precautions should I take to protect my valuables while traveling in
+    Antigua Guatemala?
+  place: Antigua Guatemala
+  relevant:
+  - wv:antigua-guatemala#stay-safe:1
+- id: q47
+  query: What historical events helped transform Las Vegas from a small settlement
+    into a major entertainment city?
+  place: Las Vegas
+  relevant:
+  - wv:las-vegas#understand:0
+- id: q48
+  query: What should I do in Mumbai if I need emergency assistance and how should
+    I stay safe during the monsoon season?
+  place: Mumbai
+  relevant:
+  - wv:mumbai#stay-safe:0
+- id: q49
+  query: What are some unique attractions to visit in Tulum?
+  place: Tulum
+  relevant:
+  - wv:tulum#see:1
+- id: q50
+  query: How safe is it to visit the southern and northern districts of Quito, especially
+    at night?
+  place: Quito
+  relevant:
+  - wv:quito#understand:3
+- id: q51
+  query: Where in Prague can I legally drink alcohol outdoors without risking a police
+    fine?
+  place: Prague
+  relevant:
+  - wv:prague#drink:2
+- id: q52
+  query: What are some good places to try authentic falafel in Jerusalem?
+  place: Jerusalem
+  relevant:
+  - wv:jerusalem#eat:0
+- id: q53
+  query: What should I know about drinking and dancing late at night in Mexico City?
+  place: Mexico City
+  relevant:
+  - wv:mexico-city#drink:4
+- id: q54
+  query: What activities and beaches are available near Split that showcase local
+    culture and natural beauty?
+  place: Split
+  relevant:
+  - wv:split#do:1
+- id: q55
+  query: What are the main transportation hubs in Copenhagen and how can I access
+    schedules for trains, metro, and buses?
+  place: Copenhagen
+  relevant:
+  - wv:copenhagen#get-around:0
+- id: q56
+  query: How can I experience Seoul’s outdoor activities, like hiking or baseball,
+    without visiting a specific guide section?
+  place: Seoul
+  relevant:
+  - wv:seoul#do:0
+- id: q57
+  query: How can I avoid high prices and unnecessary service fees when eating in Milan?
+  place: Milan
+  relevant:
+  - wv:milan#eat:1
+- id: q58
+  query: Where should I stay in Washington, D.C., if I want a budget-friendly option
+    with easy access to nightlife and the National Mall?
+  place: Washington, D.C.
+  relevant:
+  - wv:washington-d-c#sleep:1
+- id: q59
+  query: How can I reach the secluded beaches near Teluk Bahang in Penang without
+    spending too much time on the road?
+  place: Penang
+  relevant:
+  - wv:penang#do:1
+- id: q60
+  query: What is a convenient way to navigate Tokyo’s public transport system and
+    avoid extra bus costs?
+  place: Tokyo
+  relevant:
+  - wv:tokyo#get-around:0

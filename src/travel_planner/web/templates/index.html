@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block header %}
+<h1>Where to next?</h1>
+<p class="masthead__lede">
+  Describe the trip. Agents research it in the Wikivoyage guide, a planner drafts it, costs are
+  added up in code, and nothing is final until you approve it.
+</p>
+{% endblock %}
+
+{% block content %}
+<form class="ticket-form" method="post" action="/trips">
+  <label for="question" class="label">Your trip</label>
+  <textarea id="question" name="question" rows="3" minlength="3" maxlength="500" required
+    placeholder="Three days in Lisbon for two, 1200 EUR, we like food and history.">{{ question or "" }}</textarea>
+  <button type="submit">Plan it</button>
+</form>
+<p class="hint">Planning takes about a minute on the free model tier.</p>
+{% endblock %}

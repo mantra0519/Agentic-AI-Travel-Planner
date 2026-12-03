@@ -1,0 +1,35 @@
+{
+  "queries": 60,
+  "chunks": 16330,
+  "pages": 212,
+  "methods": {
+    "bm25": {
+      "recall@5": 0.75,
+      "recall@10": 0.8,
+      "ndcg@10": 0.665,
+      "latency_ms_p50": 1.0,
+      "latency_ms_p95": 1.5
+    },
+    "dense": {
+      "recall@5": 0.967,
+      "recall@10": 1.0,
+      "ndcg@10": 0.915,
+      "latency_ms_p50": 8.9,
+      "latency_ms_p95": 11.5
+    },
+    "hybrid": {
+      "recall@5": 0.883,
+      "recall@10": 0.967,
+      "ndcg@10": 0.845,
+      "latency_ms_p50": 11.0,
+      "latency_ms_p95": 14.2
+    },
+    "hybrid+rerank": {
+      "recall@5": 0.983,
+      "recall@10": 0.983,
+      "ndcg@10": 0.903,
+      "latency_ms_p50": 1226.2,
+      "latency_ms_p95": 1510.2
+    }
+  }
+}

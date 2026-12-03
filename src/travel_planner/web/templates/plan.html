@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block header %}
+{% if running %}
+<h1>Planning your trip</h1>
+<p class="masthead__lede">Each agent reports here as it works.</p>
+{% elif plan.itinerary %}
+<h1>{{ plan.itinerary.destination }}, {{ plan.itinerary.days | length }} days</h1>
+{% elif plan.feasibility == "infeasible" %}
+<h1>Not possible as asked</h1>
+{% else %}
+<h1>Need more detail</h1>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if running %}
+<ol class="log" id="progress" data-events="/trips/{{ plan_id }}/events" aria-live="polite"></ol>
+<p class="log__pending" id="pending">working...</p>
+{% elif plan.itinerary %}
+{% set it = plan.itinerary %}
+{% for day in it.days %}
+<article class="pass">
+  <div class="pass__stub">
+    <span class="pass__label">Day</span>
+    <span class="pass__day">{{ "%02d" | format(day.day_number) }}</span>
+    {% if day.date %}<span class="pass__date">{{ day.date.strftime("%a %d %b") }}</span>{% endif %}
+  </div>
+  <div class="pass__body">
+    <ul class="pass__items">
+      {% for item in day.items %}
+      <li class="pass__item">
+        <span class="pass__time">{{ item.start_time.strftime("%H:%M") }}</span>
+        <span class="pass__place">
+          {{ item.place }}{% for id in item.source_ids if id in notes %}<sup><a href="#source-{{ notes[id] }}">{{ notes[id] }}</a></sup>{% endfor %}
+          {% if item.description %}<span class="pass__desc">{{ item.description }}</span>{% endif %}
+        </span>
+        <span class="pass__cost">{{ item.cost_in_trip_currency if item.cost_in_trip_currency is not none else "-" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="pass__total">Day total <strong>{{ day.total }} {{ it.budget.currency }}</strong></p>
+  </div>
+</article>
+{% endfor %}
+
+<section class="ledger">
+  <div class="stamp stamp--{{ it.budget.status }}">
+    {{ {"within": "Within budget", "over": "Over budget", "no_budget": "No budget set"}[it.budget.status] }}
+  </div>
+  <dl>
+    {% for category, amount in it.budget.by_category.items() %}
+    <div class="ledger__row"><dt>{{ category }}</dt><dd>{{ amount }}</dd></div>
+    {% endfor %}
+    <div class="ledger__row ledger__row--total"><dt>Total</dt><dd>{{ it.budget.total }} {{ it.budget.currency }}</dd></div>
+    {% if it.budget.limit is not none %}
+    <div class="ledger__row"><dt>Left of {{ it.budget.limit }}</dt><dd>{{ it.budget.remaining }}</dd></div>
+    {% endif %}
+  </dl>
+  {% if it.budget.unpriced_items %}<p class="ledger__note">{{ it.budget.unpriced_items }} items have no price estimate.</p>{% endif %}
+</section>
+
+{% if plan.issues %}
+<section class="notes notes--issues">
+  <h2>Open issues</h2>
+  <ul>{% for issue in plan.issues %}<li>{{ issue.message }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% if it.assumptions %}
+<section class="notes">
+  <h2>Assumptions</h2>
+  <ul>{% for text in it.assumptions %}<li>{{ text }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+<ol class="footnotes">
+  {% for source in it.sources %}
+  <li id="source-{{ loop.index }}">{% if source.url %}<a href="{{ source.url }}">{{ source.title }}</a>{% else %}{{ source.title }}{% endif %}</li>
+  {% endfor %}
+</ol>
+{% else %}
+<article class="notice"><p>{{ plan.pushback or plan.message or "No plan was produced." }}</p></article>
+{% endif %}
+
+{% if not running and plan.status == "awaiting_approval" %}
+<section class="review">
+  <form method="post" action="/trips/{{ plan_id }}/approve">
+    <button type="submit">Approve this plan</button>
+  </form>
+  <form method="post" action="/trips/{{ plan_id }}/edit" class="review__edit">
+    <label for="instructions" class="label">Or ask for a change</label>
+    <textarea id="instructions" name="instructions" rows="2" minlength="3" maxlength="500" required
+      placeholder="Swap day 2 for a beach day and keep it under 1000 EUR."></textarea>
+    <button type="submit" class="button--quiet">Revise</button>
+  </form>
+</section>
+{% elif not running and plan.status == "approved" %}
+<p class="approved">Approved and saved.</p>
+{% endif %}
+{% if not running %}<p class="hint"><a href="/">Plan another trip</a></p>{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if running %}<script src="/static/progress.js"></script>{% endif %}
+{% endblock %}
