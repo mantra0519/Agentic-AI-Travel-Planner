@@ -177,6 +177,7 @@ def make_client(
 def make_service(
     client: FakeChatClient,
     checkpointer: BaseCheckpointSaver | None = None,
+    light_client: FakeChatClient | None = None,
     **setting_overrides: Any,
 ) -> PlanService:
     settings = Settings(groq_api_key="test", **setting_overrides)
@@ -188,6 +189,7 @@ def make_service(
         fetch_rates=fake_rates,
         settings=settings,
         today=lambda: TODAY,
+        light_client=light_client,
     )
     return PlanService(build_graph(deps, checkpointer or InMemorySaver(serde=serializer())))
 

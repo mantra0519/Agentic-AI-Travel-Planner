@@ -31,6 +31,8 @@ COPY --from=build /opt/venv /opt/venv
 COPY --from=build /opt/fastembed /opt/fastembed
 COPY models/guard/model.int8.onnx models/guard/tokenizer.json models/guard/guard.json ./models/guard/
 COPY data/rag/chunks.parquet data/rag/embeddings.npy ./data/rag/
+COPY evals/golden.yaml ./evals/golden.yaml
+COPY evals/cassettes/ ./evals/cassettes/
 RUN mkdir -p state output && chown -R app:app state output
 
 USER app

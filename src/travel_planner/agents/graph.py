@@ -28,6 +28,7 @@ class GraphDeps:
     fetch_rates: RateFetcher
     settings: Settings
     today: Callable[[], date] = date.today
+    light_client: ChatClient | None = None
 
 
 def after_parse(state: PlanState) -> Literal["supervisor", "__end__"]:
@@ -62,19 +63,20 @@ class TracedGraph(StateGraph):
 def build_graph(deps: GraphDeps, checkpointer: BaseCheckpointSaver | None) -> CompiledStateGraph:
     settings = deps.settings
     graph = TracedGraph(PlanState)
-    graph.add_node("parse", make_parse_node(deps.client, deps.today))
+    light = deps.light_client or deps.client
+    graph.add_node("parse", make_parse_node(light, deps.today))
     graph.add_node("supervisor", supervisor)
     graph.add_node(
         "researcher",
-        make_specialist_node(RESEARCHER, deps.research_tools, deps.client, settings.evidence_chars),
+        make_specialist_node(RESEARCHER, deps.research_tools, light, settings.evidence_chars),
     )
     graph.add_node(
         "logistics",
-        make_specialist_node(LOGISTICS, deps.logistics_tools, deps.client, settings.evidence_chars),
+        make_specialist_node(LOGISTICS, deps.logistics_tools, light, settings.evidence_chars),
     )
     graph.add_node("planner", make_planner(deps.client))
     graph.add_node("budget", make_budget(deps.fetch_rates, settings.default_currency))
-    graph.add_node("critic", make_critic(deps.client, settings))
+    graph.add_node("critic", make_critic(light, settings))
     graph.add_node("await_approval", mark_awaiting)
     graph.add_node("human_review", make_review(settings.max_edit_rounds))
 

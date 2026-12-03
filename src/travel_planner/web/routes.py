@@ -1,8 +1,10 @@
 import time
 import uuid
+from functools import cache
 from pathlib import Path
 from typing import Any, Literal
 
+import yaml
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.templating import Jinja2Templates
@@ -23,6 +25,9 @@ from travel_planner.api.policy import (
     sse,
     streaming,
 )
+from travel_planner.core.settings import Settings
+from travel_planner.evals.cassette import Cassette
+from travel_planner.evals.run import build_service, plan_and_approve
 
 TEMPLATES = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 RunKind = Literal["start", "edit"]
@@ -45,7 +50,7 @@ def redirect(plan_id: str) -> RedirectResponse:
 
 @router.get("/", response_class=HTMLResponse)
 async def index(request: Request) -> HTMLResponse:
-    return page(request, "index.html")
+    return page(request, "index.html", examples=example_questions())
 
 
 @router.post("/trips")
@@ -122,3 +127,34 @@ async def edit_trip(request: Request, plan_id: str, instructions: str = Form(...
         return page(request, "index.html", exc.status_code, error=exc.message)
     pending[plan_id] = ("edit", instructions)
     return redirect(plan_id)
+
+
+GOLDEN_PATH = Path("evals/golden.yaml")
+
+
+@cache
+def example_questions() -> dict[str, str]:
+    if not GOLDEN_PATH.exists():
+        return {}
+    cases = yaml.safe_load(GOLDEN_PATH.read_text(encoding="utf-8"))
+    return {
+        case["id"]: case["question"]
+        for case in cases
+        if case["expect"]["outcome"] == "plan" and Cassette.load(case["id"]) is not None
+    }
+
+
+@cache
+def example_view(case_id: str) -> PlanView:
+    cassette = Cassette.load(case_id)
+    service = build_service(cassette, live=False, settings=Settings(groq_api_key="replay"))
+    return plan_and_approve(service, example_questions()[case_id])
+
+
+@router.get("/examples/{case_id}", response_class=HTMLResponse)
+async def show_example(request: Request, case_id: str) -> HTMLResponse:
+    if case_id not in example_questions():
+        return page(request, "index.html", 404, error="That example does not exist.")
+    view = example_view(case_id)
+    context = {"plan_id": case_id, "running": False, "plan": view, "notes": footnotes(view)}
+    return page(request, "plan.html", example=example_questions()[case_id], **context)
