@@ -124,3 +124,23 @@ def test_multi_day_trip_needs_lodging() -> None:
 def test_full_name_match_accepts_names_made_of_short_or_generic_words() -> None:
     itinerary = build([entry("Kyoto Hostel Hub", Category.LODGING)])
     assert codes(itinerary) == []
+
+
+def test_same_place_on_two_days_is_flagged_but_lodging_is_not() -> None:
+    request = TripRequest(
+        destination="Lisbon", num_days=2, budget={"amount": "100", "currency": "EUR"}
+    )
+    days = [
+        DayDraft(
+            day_number=1, items=[entry("Castelo"), entry("Hotel Lisboa Plaza", Category.LODGING)]
+        ),
+        DayDraft(
+            day_number=2,
+            items=[entry("Castelo", hour=11), entry("Hotel Lisboa Plaza", Category.LODGING)],
+        ),
+    ]
+    itinerary = price_itinerary(ItineraryDraft(destination="Lisbon", days=days), request, RATES)
+    evidence = {"S1": "Castelo, Hotel Lisboa Plaza"}
+    found = deterministic_issues(itinerary, evidence, 0.05)
+    assert [issue.code for issue in found] == ["repeated_place"]
+    assert "castelo" in found[0].message

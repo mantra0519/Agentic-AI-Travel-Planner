@@ -240,7 +240,9 @@ def test_planner_prompt_states_the_exact_day_count() -> None:
 
 
 def test_long_trips_are_planned_in_chunks_of_three_days() -> None:
-    client = make_client([plan(days=3), plan(days=2)], parse=[lisbon_extraction(num_days=5)])
+    client = make_client(
+        [plan(days=3), plan(days=2, first_sight=4)], parse=[lisbon_extraction(num_days=5)]
+    )
     view = make_service(client).start("Plan 5 days in Lisbon")
 
     assert client.calls.count("planner") == 2

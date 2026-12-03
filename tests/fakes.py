@@ -28,7 +28,7 @@ from travel_planner.tools.places import SearchResult
 from travel_planner.tools.weather import DailyForecast
 
 TODAY = date(2026, 12, 2)
-FAKE_PLACES = "Sight 1, Sight 2, Sight 3, Hotel Lisboa Plaza, Ramiro, Metro"
+FAKE_PLACES = "Sight 1, Sight 2, Sight 3, Sight 4, Sight 5, Hotel Lisboa Plaza, Ramiro, Metro"
 
 
 class FakeChatClient:
@@ -127,7 +127,11 @@ def item(
 
 
 def plan(
-    day_cost: str = "40", sources: list[str] | None = None, days: int = 2, lodging: str = "100"
+    day_cost: str = "40",
+    sources: list[str] | None = None,
+    days: int = 2,
+    lodging: str = "100",
+    first_sight: int = 1,
 ) -> PlannerOutput:
     cited = sources or ["S1"]
     stay = item(20, "Hotel Lisboa Plaza", lodging, ["S3"], Category.LODGING)
@@ -136,7 +140,8 @@ def plan(
         days=[
             DayDraft(
                 day_number=n,
-                items=[item(10, f"Sight {n}", day_cost, cited)] + ([stay] if n == 1 else []),
+                items=[item(10, f"Sight {first_sight + n - 1}", day_cost, cited)]
+                + ([stay] if n == 1 else []),
             )
             for n in range(1, days + 1)
         ],

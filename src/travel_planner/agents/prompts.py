@@ -26,6 +26,9 @@ Rules:
   names such as "local restaurant".
 - For trips of two days or more, include accommodation as a lodging item with the cost of the
   whole stay. Include local transport where it costs money.
+- Plan full days: 4 to 6 items per day, including lunch and dinner at named places from the
+  evidence, and activities that match the traveller's interests.
+- Do not repeat a place on more than one day, except the accommodation.
 - Give each item a one-sentence description.
 - Give an estimated cost for the whole party for each paid item, in the currency you are
   confident about. Do not add up totals; totals are computed by the system.

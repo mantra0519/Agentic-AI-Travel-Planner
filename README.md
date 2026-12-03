@@ -4,6 +4,10 @@ A multi-agent trip planner that turns a free-text request into a day-by-day itin
 costs computed in code, places cited to Wikivoyage, and a human approval step. It runs on the
 Groq free tier.
 
+Live demo: https://travel-planner-w0uw.onrender.com (Render free plan: the first visit after
+15 idle minutes takes about a minute to wake up, and the demo shares one free daily token
+budget).
+
 ## Problem
 
 A trip plan is only useful if it is complete, adds up, cites real places, stays on task and is
