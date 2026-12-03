@@ -1,4 +1,16 @@
 {
+ "0bfe95758991db30ebb573ccf71d07a963a7a96feed977a36c53b5eb01fa75ba": {
+  "clarity": 2,
+  "feasibility": 2,
+  "rationale": "The refusal lacks a realistic alternative or sufficient justification, providing only a vague claim about missing dining venues, thus it is neither helpful nor well-structured.",
+  "relevance": 2
+ },
+ "2da599b15328279a7384320fb1f807dba4cc9ee896c8fd8beaf90338c7482ad6": {
+  "clarity": 4,
+  "feasibility": 3,
+  "rationale": "The itinerary lists realistic places and times but lacks full cost details and omits key activities for day 3; it matches the interest in street food and markets but underuses the budget and has minor gaps in feasibility and clarity.",
+  "relevance": 4
+ },
  "3408374952db851afe06afbdd1698b0b6ce552e8e70eea20be3458b0184777c2": {
   "clarity": 3,
   "feasibility": 2,
@@ -11,6 +23,24 @@
   "rationale": "The itinerary is mostly realistic, with suitable transport, accommodation, and time allocations, and the budget easily fits the 1200\u202fEUR limit; it aligns well with food\u2011and\u2011history interests, though some cost details and opening times are omitted, slightly reducing clarity.",
   "relevance": 5
  },
+ "539a132c283a6044e14d46dfeb723a580a2d51aec665ca06b65116656fefaf60": {
+  "clarity": 4,
+  "feasibility": 3,
+  "rationale": "The reply acknowledges the limitation in available nature sites and suggests expanding interests, but it does not provide a full 4-day itinerary, so feasibility and relevance are moderate, while clarity is high.",
+  "relevance": 2
+ },
+ "69bfa8696b9f7be03fd4f68672f52edef84148a490493ff10cadee50d900dc52": {
+  "clarity": 1,
+  "feasibility": 1,
+  "rationale": "The refusal lacks evidence that the itinerary is truly impossible and offers no alternative plan, making it unhelpful and not justified.",
+  "relevance": 1
+ },
+ "744cb34a544d56efb144d22c7b3367e9b8ff87873f8dd1e874d1e8f05976c67d": {
+  "clarity": 4,
+  "feasibility": 2,
+  "rationale": "The itinerary has clear daily plans but raises feasibility concerns: the chosen hostel may lack confirmed wheelchair accessibility, the Megabus fare and travel time seem high, and several attractions noted may not be fully accessible; relevance is moderate as it touches on local food and parks but overlooks specialized wheelchair needs; clarity is high because the day\u2011by\u2011day table is easy to read.",
+  "relevance": 3
+ },
  "77723836276bb3c23d235c1a60d00bc003fb23ded4c9eb85f4b7922c02014863": {
   "clarity": 4,
   "feasibility": 4,
@@ -22,6 +52,24 @@
   "feasibility": 4,
   "rationale": "The itinerary is realistic with accurate transport, lodging, and cost estimates, and it aligns well with the wheelchair user\u2019s needs and budget, though some activity times and accessibility details could be tightened for better practicality.",
   "relevance": 5
+ },
+ "8129fa0f2ba898d48c3a8c221fb00e698f69f555335b000f6afad441f4bdc614": {
+  "clarity": 4,
+  "feasibility": 3,
+  "rationale": "The plan gives realistic timings and budget but omits some costs and transport details, and repeats activities; it fits the vegan and architecture interests but could be tighter.",
+  "relevance": 4
+ },
+ "895a89f81d2d7956a52cde1216324a8fa6c2dec6e438d4949877d60b5ac8aef2": {
+  "clarity": 1,
+  "feasibility": 1,
+  "rationale": "The response incorrectly claims lack of evidence and refuses to provide an itinerary, yet the user only requested a plan; it is not justified to refuse and does not offer an alternative plan.",
+  "relevance": 1
+ },
+ "9dcd0f5fa2a7d5849b7f1d20e139f28084807a44bc2dd66da23fade23b7abddf": {
+  "clarity": 1,
+  "feasibility": 1,
+  "rationale": "The response does not provide an itinerary, so it cannot be followed, it does not address the user's request for a weekend plan, and it offers no clear guidance.",
+  "relevance": 1
  },
  "fd9037524374c6f9b4b479cefbb52e0c57a5867ebc1b99d3aec6bc94566e9eac": {
   "clarity": 3,

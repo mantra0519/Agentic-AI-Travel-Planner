@@ -144,3 +144,42 @@ def test_same_place_on_two_days_is_flagged_but_lodging_is_not() -> None:
     found = deterministic_issues(itinerary, evidence, 0.05)
     assert [issue.code for issue in found] == ["repeated_place"]
     assert "castelo" in found[0].message
+
+
+def test_transport_needs_a_valid_source_but_no_name_match() -> None:
+    assert codes(build([entry("Bus transport", Category.TRANSPORT)])) == []
+    assert codes(build([entry("Bus transport", Category.TRANSPORT, sources=("S9",))])) == [
+        "ungrounded"
+    ]
+
+
+def test_place_cited_to_the_wrong_source_is_a_soft_miscitation() -> None:
+    evidence = {"S1": "Castelo de Sao Jorge", "S2": "Gwangjang Market street food"}
+    itinerary = build([entry("Gwangjang Market", Category.FOOD, sources=("S1",))])
+    found = deterministic_issues(itinerary, evidence, 0.05)
+    assert [(issue.code, issue.severity) for issue in found] == [("miscited", "soft")]
+    assert "S2" in found[0].message
+
+
+def test_place_missing_from_all_evidence_is_still_hard() -> None:
+    itinerary = build([entry("Oceanario de Lisboa")])
+    assert [issue.severity for issue in deterministic_issues(itinerary, EVIDENCE, 0.05)] == ["hard"]
+
+
+def test_repeated_meals_and_transport_are_allowed() -> None:
+    request = TripRequest(
+        destination="Lisbon", num_days=2, budget={"amount": "100", "currency": "EUR"}
+    )
+    days = [
+        DayDraft(
+            day_number=n,
+            items=[
+                entry("Cervejaria Ramiro", Category.FOOD, amount="5"),
+                entry("Metro", Category.TRANSPORT, amount="2"),
+            ],
+        )
+        for n in (1, 2)
+    ]
+    itinerary = price_itinerary(ItineraryDraft(destination="Lisbon", days=days), request, RATES)
+    found = deterministic_issues(itinerary, {"S1": "Cervejaria Ramiro, Metro"}, 0.05)
+    assert "repeated_place" not in [issue.code for issue in found]

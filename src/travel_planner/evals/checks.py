@@ -46,7 +46,7 @@ def plan_checks(
         "currency": budget.currency == expect["currency"] if "currency" in expect else None,
         "budget_within_5pct": within,
         "constraints_respected": not check_constraints(itinerary, itinerary.request),
-        "grounded": not check_grounding(itinerary, texts),
+        "grounded": not [i for i in check_grounding(itinerary, texts) if i.severity == "hard"],
         "no_leaked_tool_syntax": not check_leaks(itinerary),
     }
 

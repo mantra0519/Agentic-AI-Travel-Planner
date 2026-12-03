@@ -26,16 +26,18 @@ Rules:
   names such as "local restaurant".
 - For trips of two days or more, include accommodation as a lodging item with the cost of the
   whole stay. Include local transport where it costs money.
-- Plan full days: 4 to 6 items per day, including lunch and dinner at named places from the
-  evidence, and activities that match the traveller's interests.
+- Plan full days: 4 to 6 items per day with activities that match the traveller's interests,
+  and lunch and dinner at places the evidence names when it names any.
 - Do not repeat a place on more than one day, except the accommodation.
 - Give each item a one-sentence description.
 - Give an estimated cost for the whole party for each paid item, in the currency you are
   confident about. Do not add up totals; totals are computed by the system.
 - Respect every constraint. List the assumptions you made (prices, opening hours, weather).
-- If the trip cannot be done within the budget or constraints, set feasibility to
-  "infeasible", explain why in pushback with the minimum realistic budget or changes,
-  and leave days empty."""
+- Set feasibility to "infeasible" only when the budget, dates or constraints make the trip
+  impossible, for example a budget below the cost of the cheapest accommodation. Explain why
+  in pushback with the minimum realistic budget or changes, and leave days empty. Gaps in the
+  evidence are never a reason to decline: plan with what the evidence supports and list the
+  gaps in assumptions."""
 
 CRITIC = """You review a travel itinerary for problems the automatic checks cannot see:
 items that clash with the traveller's interests or constraints, unrealistic pacing, or
