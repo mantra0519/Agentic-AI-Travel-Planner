@@ -64,8 +64,10 @@ class Retriever:
         self.folded_pages = [fold(page) for page in self.chunks["page"]]
 
     @classmethod
-    def load(cls, index_dir: Path = INDEX_DIR) -> "Retriever":
+    def load(cls, index_dir: Path = INDEX_DIR, dense: bool = True) -> "Retriever":
         chunks = pd.read_parquet(index_dir / CHUNKS_FILE)
+        if not dense:
+            return cls(chunks, np.zeros((len(chunks), 0), dtype=np.float32))
         return cls(chunks, np.load(index_dir / EMBEDDINGS_FILE))
 
     @cached_property

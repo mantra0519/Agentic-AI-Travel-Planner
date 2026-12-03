@@ -26,3 +26,5 @@ services:
         value: "1"
       - key: TRACE_EXPORTER
         value: none
+      - key: RETRIEVAL_METHOD
+        value: bm25

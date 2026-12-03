@@ -22,9 +22,9 @@ from travel_planner.tools.places import PlaceSearch
 from travel_planner.tools.weather import WeatherForecastTool
 
 
-def load_retriever() -> Retriever | None:
+def load_retriever(dense: bool = True) -> Retriever | None:
     try:
-        return Retriever.load(INDEX_DIR)
+        return Retriever.load(INDEX_DIR, dense=dense)
     except FileNotFoundError:
         logger.warning(
             "Wikivoyage index not found in %s - guide search falls back to web search", INDEX_DIR
@@ -40,7 +40,9 @@ def providers(settings: Settings) -> tuple[Guides, Web, ForecastFn, RateFetcher]
     web = PlaceSearch()
     web.search = cached(web.search)
     forecast = cached(WeatherForecastTool(settings.openweathermap_api_key).get_daily_forecast)
-    return GuideSearch(load_retriever()), web, forecast, fetch_rates
+    dense = settings.retrieval_method != "bm25"
+    guides = GuideSearch(load_retriever(dense), method=settings.retrieval_method)
+    return guides, web, forecast, fetch_rates
 
 
 def build_plan_service(settings: Settings) -> PlanService:

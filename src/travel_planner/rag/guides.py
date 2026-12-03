@@ -1,6 +1,6 @@
 from typing import Literal
 
-from travel_planner.rag.retrieve import Hit, Retriever, fold
+from travel_planner.rag.retrieve import Hit, Method, Retriever, fold
 
 Topic = Literal["see", "do", "eat", "drink", "sleep", "get in", "get around", "stay safe"]
 TOPIC_SECTIONS: dict[str, tuple[str, ...]] = {
@@ -28,15 +28,18 @@ def format_hits(hits: list[Hit]) -> str:
 
 
 class GuideSearch:
-    def __init__(self, retriever: Retriever | None, per_query: int = 3) -> None:
+    def __init__(
+        self, retriever: Retriever | None, per_query: int = 3, method: Method = "dense"
+    ) -> None:
         self.retriever = retriever
         self.per_query = per_query
+        self.method = method
 
     def lookup(self, place: str, topic: str, focus: str = "") -> str | None:
         if self.retriever is None:
             return None
         query = " ".join(part for part in (focus, topic, place) if part)
-        hits = self.retriever.search(query, k=CANDIDATES, place=place)
+        hits = self.retriever.search(query, k=CANDIDATES, place=place, method=self.method)
         if not hits:
             return None
         return format_hits(prefer_sections(hits, topic)[: self.per_query])

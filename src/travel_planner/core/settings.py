@@ -35,6 +35,7 @@ class Settings(BaseSettings):
 
     checkpoint_url: str = "sqlite:///data/checkpoints.db"
     tools_transport: Literal["local", "mcp"] = "local"
+    retrieval_method: Literal["dense", "bm25", "hybrid"] = "dense"
     max_repair_rounds: int = 2
     max_edit_rounds: int = 3
     budget_tolerance: float = 0.05

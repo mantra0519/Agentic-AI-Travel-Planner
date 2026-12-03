@@ -48,3 +48,8 @@ Remaining after these fixes, shown to the traveller at the approval step rather 
 - The eval judge imported the Groq HTTP helper from the guard baselines module, which imports scikit-learn. scikit-learn is only in the optional `ml` group, so the CI eval gate would have failed on import. The helper moved to `core/groq_http.py`.
 - Changing the researcher's tools made the four recorded plan cassettes stale. The specialist's tool wrapper caught every exception, including the cassette's "no recording for this call" error, so a stale replay would have continued with "tool failed" evidence instead of failing. Missing recordings now propagate, and the stale cassettes were removed to be recorded again.
 - An MCP tool that returns a Python list can reach the client as one content block per item. The forecast and rate tools now return a JSON string, so the client always parses a single document.
+
+## 2026-12-03: deployment
+
+- Measured in the production image before deploying: one process with the guard, the index and the dense embedding model peaks at about 590 MB, over the 512 MB of Render's free plan, because the embedder loads on the first guide search. `RETRIEVAL_METHOD=bm25` skips the embedder and the embedding matrix and peaks at about 450 MB, so the Render blueprint uses it. Dense stays the default elsewhere.
+- The CI eval gate failed on its first run: the runner loaded `Settings`, which requires a Groq key, although replay never calls the model. Replay mode now uses a placeholder key.
