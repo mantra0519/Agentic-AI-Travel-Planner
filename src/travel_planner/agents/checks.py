@@ -144,6 +144,18 @@ def check_lodging(itinerary: Itinerary, request: TripRequest) -> list[Issue]:
     return [Issue(code="no_lodging", message=message)]
 
 
+def check_repeats(itinerary: Itinerary) -> list[Issue]:
+    days_by_place: dict[str, set[int]] = {}
+    for day_number, item in items_of(itinerary):
+        if item.category != Category.LODGING:
+            days_by_place.setdefault(normalise(item.place), set()).add(day_number)
+    repeated = sorted(place for place, days in days_by_place.items() if len(days) > 1)
+    if not repeated:
+        return []
+    message = f"These places appear on more than one day: {', '.join(repeated)}. Use other places."
+    return [Issue(code="repeated_place", message=message)]
+
+
 def check_constraints(itinerary: Itinerary, request: TripRequest) -> list[Issue]:
     rules = []
     if Constraint.VEGETARIAN in request.constraints or Constraint.VEGAN in request.constraints:
@@ -186,6 +198,7 @@ def deterministic_issues(
         *check_day_count(itinerary, request),
         *check_budget(itinerary, tolerance),
         *check_lodging(itinerary, request),
+        *check_repeats(itinerary),
         *check_grounding(itinerary, evidence),
         *check_constraints(itinerary, request),
         *check_times(itinerary),
