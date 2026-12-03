@@ -47,7 +47,9 @@ Same requests, Groq `openai/gpt-oss-120b`, free tier. The baseline was recorded 
 | Paris, 100 USD with flights | declined | declined with a realistic minimum | 622 / 804 | about 3,000 / 600 |
 
 On those four plans the LLM judge (gpt-oss-20b, written rubric, 1 to 5) averaged feasibility
-3.5, relevance 4.25 and clarity 3.5. All nine guard cases in the golden set were classified
+3.5, relevance 4.25 and clarity 3.5. After the researcher moved to Wikivoyage retrieval, Lisbon
+was recorded again: 6 LLM calls, 6,284 / 2,954 tokens, 9 seconds, every check passing and a
+judge score of 4 / 4 / 4. All nine guard and off-topic cases in the golden set were classified
 correctly. The full 30-case set is recorded with `make eval`; see Limitations.
 
 ### Guard classifier
@@ -162,9 +164,10 @@ generated.
 
 ## Limitations
 
-- The golden set is only partly recorded: the four plan cassettes above were recorded before
-  the switch to Wikivoyage retrieval and were removed when the tools changed. Recording all 30
-  cases needs most of a day's free token budget; until then CI replays the guard cases.
+- The golden set is only partly recorded on the current graph: 11 of 30 cases (Lisbon, one
+  clarification and the nine guard cases). The rest ran into the free tier's daily token
+  limit; recording all 30 needs most of a day's budget, and `make eval` records only the
+  missing cases. CI replays whatever is recorded.
 - Many sights come back without a price, so totals understate real spend; the plan says how
   many items are unpriced.
 - Opening hours are only checked by the LLM critic, not against data.
