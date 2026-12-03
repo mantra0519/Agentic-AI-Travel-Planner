@@ -75,3 +75,11 @@ def test_blocked_and_wrong_outcomes_are_scored() -> None:
     wrong = run_checks({"outcome": "plan"}, None, [], "off_topic")
     assert wrong == {"outcome": False}
     assert outcome_of(None, None) == "failed"
+
+
+def test_replay_settings_do_not_need_a_provider_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    from travel_planner.evals.run import run_settings
+
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.chdir(Path(__file__).parent)
+    assert run_settings(live=False).groq_api_key == "unused-in-replay"

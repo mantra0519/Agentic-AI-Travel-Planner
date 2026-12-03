@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sys
 import time
 from datetime import date
@@ -154,6 +155,12 @@ def summarise(cases: list[dict[str, Any]], mode: str) -> dict[str, Any]:
     }
 
 
+def run_settings(live: bool) -> Settings:
+    if live:
+        return get_settings()
+    return Settings(groq_api_key=os.getenv("GROQ_API_KEY") or "unused-in-replay")
+
+
 def regressions(summary: dict[str, Any]) -> list[str]:
     thresholds = yaml.safe_load(THRESHOLDS_PATH.read_text(encoding="utf-8"))
     failures = []
@@ -173,7 +180,8 @@ def main() -> None:
     )
     args = parser.parse_args()
     load_dotenv(".env")
-    settings, guard, live = get_settings(), load_guard(), args.mode == "live"
+    live = args.mode == "live"
+    settings, guard = run_settings(live), load_guard()
     cases = yaml.safe_load(GOLDEN_PATH.read_text(encoding="utf-8"))
     if args.only:
         cases = [case for case in cases if case["id"] in args.only]
