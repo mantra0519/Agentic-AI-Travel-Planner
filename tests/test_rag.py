@@ -103,3 +103,10 @@ def test_guide_evidence_becomes_a_wikivoyage_source() -> None:
     source = evidence.to_source()
     assert source.kind == SourceKind.GUIDE
     assert source.url == "https://en.wikivoyage.org/wiki/Lisbon"
+
+
+def test_guide_search_can_run_on_bm25_without_the_embedder() -> None:
+    retriever = tiny_retriever()
+    retriever.dense_scores = lambda query: (_ for _ in ()).throw(AssertionError("dense used"))
+    text = GuideSearch(retriever, per_query=1, method="bm25").lookup("Lisbon", "sleep", "hostel")
+    assert "Destination Hostel" in text
