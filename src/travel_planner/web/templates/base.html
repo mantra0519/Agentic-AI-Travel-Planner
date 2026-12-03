@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Travel planner{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main class="journal">
+    <header class="masthead">
+      <a class="masthead__kicker" href="/">Travel log</a>
+      {% block header %}{% endblock %}
+    </header>
+    {% if error %}<p class="notice notice--error" role="alert">{{ error }}</p>{% endif %}
+    {% block content %}{% endblock %}
+    <footer class="colophon">
+      Guide text from <a href="https://en.wikivoyage.org">Wikivoyage</a> (CC BY-SA).
+      Exchange rates from the ECB via Frankfurter. Check prices and opening hours before you travel.
+    </footer>
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

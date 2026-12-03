@@ -32,3 +32,4 @@ models/guard/torch/
 
 models/guard/model.onnx
 data/rag/raw_pages.jsonl
+state/

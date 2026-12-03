@@ -6,7 +6,7 @@ TEST_ENV = {
     "BACKEND_API_KEY": "test-backend-key",
     "ADMIN_API_KEY": "test-admin-key",
     "DEV_API_KEY": "",
-    "ALLOWED_ORIGINS": "http://localhost:8501",
+    "ALLOWED_ORIGINS": "http://localhost:8000",
     "USAGE_DB_PATH": "data/test_usage.db",
     "OPENWEATHERMAP_API_KEY": "test-weather-key",
     "CHECKPOINT_URL": "memory",

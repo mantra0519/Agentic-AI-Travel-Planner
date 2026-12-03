@@ -23,7 +23,7 @@ class Evidence(BaseModel):
     def to_source(self) -> Source:
         url = WIKIVOYAGE_URL.search(self.text)
         if url:
-            title = self.text.split("\n", 1)[0]
+            title = self.text.split("\n", 1)[0].split(" (", 1)[0]
             return Source(id=self.id, kind=SourceKind.GUIDE, title=title[:200], url=url.group(0))
         kind = SourceKind.TOOL if self.tool == "get_weather_forecast" else SourceKind.WEB
         return Source(id=self.id, kind=kind, title=f"{self.tool}: {self.query}"[:200])

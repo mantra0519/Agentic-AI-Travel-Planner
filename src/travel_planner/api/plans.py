@@ -1,4 +1,5 @@
 import uuid
+from collections.abc import Iterator
 from typing import Any
 
 from langgraph.graph.state import CompiledStateGraph
@@ -109,3 +110,51 @@ class PlanService:
         if self.get(plan_id).status != "awaiting_approval":
             raise PlanConflictError(f"plan {plan_id} is not awaiting approval")
         return self._run(plan_id, Command(resume=decision.model_dump()))
+
+
+def progress_event(node: str, update: dict[str, Any] | None) -> dict[str, Any]:
+    update = update or {}
+    steps = update.get("steps", [])
+    event: dict[str, Any] = {
+        "type": "progress",
+        "node": node,
+        "tool_calls": [name for step in steps for name in step.tool_calls],
+        "llm_calls": sum(len(step.llm_calls) for step in steps),
+        "notes": [step.note for step in steps if step.note],
+    }
+    if node == "critic":
+        event["issues"] = [issue.message for issue in update.get("issues", [])]
+        event["repairing"] = bool(update.get("instructions"))
+    if node == "planner":
+        event["feasibility"] = update.get("feasibility")
+    if update.get("message"):
+        event["message"] = update["message"]
+    return event
+
+
+def stream_plan(service: PlanService, plan_id: str, payload: Any) -> Iterator[dict[str, Any]]:
+    config = service.config(plan_id)
+    try:
+        for chunk in service.graph.stream(payload, config, stream_mode="updates"):
+            for node, update in chunk.items():
+                if not node.startswith("__"):
+                    yield progress_event(node, update)
+    except Exception as exc:
+        logger.exception("Plan %s failed while streaming", plan_id)
+        message = f"Planning failed: {type(exc).__name__}"
+        service.graph.update_state(config, {"status": "failed", "message": message})
+    yield {"type": "plan", "plan": service.get(plan_id).model_dump(mode="json")}
+
+
+def stream_start(service: PlanService, question: str) -> Iterator[dict[str, Any]]:
+    plan_id = uuid.uuid4().hex
+    yield {"type": "started", "plan_id": plan_id}
+    yield from stream_plan(service, plan_id, initial_state(question))
+
+
+def stream_decision(
+    service: PlanService, plan_id: str, decision: ReviewDecision
+) -> Iterator[dict[str, Any]]:
+    if service.get(plan_id).status != "awaiting_approval":
+        raise PlanConflictError(f"plan {plan_id} is not awaiting approval")
+    yield from stream_plan(service, plan_id, Command(resume=decision.model_dump()))

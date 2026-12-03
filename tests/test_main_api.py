@@ -1,3 +1,4 @@
+import json
 from collections.abc import Iterator
 
 import pytest
@@ -130,3 +131,52 @@ def test_off_topic_looking_edit_is_allowed(client: TestClient) -> None:
     edit = {"instructions": "What is the capital of Portugal, add it"}
     response = client.post(f"/plans/{plan_id}/edit", json=edit, headers=API_KEY_HEADERS)
     assert response.status_code == 200
+
+
+def parse_sse(body: str) -> list[dict]:
+    events = []
+    for block in body.strip().split("\n\n"):
+        data = next(line for line in block.splitlines() if line.startswith("data: "))
+        events.append(json.loads(data.removeprefix("data: ")))
+    return events
+
+
+def test_stream_reports_each_agent_then_the_plan(client: TestClient) -> None:
+    response = client.post("/plans/stream", json=QUESTION, headers=API_KEY_HEADERS)
+    assert response.headers["content-type"].startswith("text/event-stream")
+    events = parse_sse(response.text)
+
+    assert events[0]["type"] == "started"
+    nodes = [event["node"] for event in events if event["type"] == "progress"]
+    assert nodes[:3] == ["parse", "supervisor", "researcher"]
+    assert "critic" in nodes
+    researcher = next(e for e in events if e.get("node") == "researcher")
+    assert researcher["tool_calls"] == ["search_guides"] * 3
+    final = events[-1]
+    assert final["type"] == "plan"
+    assert final["plan"]["status"] == "awaiting_approval"
+    assert final["plan"]["plan_id"] == events[0]["plan_id"]
+
+
+def test_edit_stream_resumes_a_waiting_plan(client: TestClient) -> None:
+    plan_id = client.post("/plans", json=QUESTION, headers=API_KEY_HEADERS).json()["plan_id"]
+    response = client.post(
+        f"/plans/{plan_id}/edit/stream",
+        json={"instructions": "Add a museum"},
+        headers=API_KEY_HEADERS,
+    )
+    events = parse_sse(response.text)
+    assert "planner" in [event.get("node") for event in events]
+    assert events[-1]["plan"]["status"] == "awaiting_approval"
+
+
+def test_edit_stream_rejects_unknown_and_finished_plans(client: TestClient) -> None:
+    body = {"instructions": "Add a museum"}
+    assert (
+        client.post("/plans/nope/edit/stream", json=body, headers=API_KEY_HEADERS).status_code
+        == 404
+    )
+    plan_id = client.post("/plans", json=QUESTION, headers=API_KEY_HEADERS).json()["plan_id"]
+    client.post(f"/plans/{plan_id}/approve", headers=API_KEY_HEADERS)
+    response = client.post(f"/plans/{plan_id}/edit/stream", json=body, headers=API_KEY_HEADERS)
+    assert response.status_code == 409

@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     admin_api_key: str | None = None
     dev_api_key: str | None = None
 
-    allowed_origins: str = "http://localhost:8501"
+    allowed_origins: str = "http://localhost:8000"
     rate_limit_per_minute: int = 10
     daily_request_cap: int | None = None
     max_concurrent_agent_runs: int = 2
