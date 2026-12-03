@@ -53,3 +53,10 @@ Remaining after these fixes, shown to the traveller at the approval step rather 
 
 - Measured in the production image before deploying: one process with the guard, the index and the dense embedding model peaks at about 590 MB, over the 512 MB of Render's free plan, because the embedder loads on the first guide search. `RETRIEVAL_METHOD=bm25` skips the embedder and the embedding matrix and peaks at about 450 MB, so the Render blueprint uses it. Dense stays the default elsewhere.
 - The CI eval gate failed on its first run: the runner loaded `Settings`, which requires a Groq key, although replay never calls the model. Replay mode now uses a placeholder key.
+
+## 2026-12-03: golden-set recording found a prompt regression
+
+- The second recording run declined five trips that are clearly affordable (Kyoto on 150,000 JPY, Vancouver on 1,500 CAD, Edinburgh on 700 GBP and others). The cause was the previous day's prompt change asking for "lunch and dinner at named places from the evidence": when the retrieved guide sections named no restaurants, or later days ran out of unused ones, the planner reasoned that a compliant itinerary was impossible and returned `infeasible`. The prompt now reserves `infeasible` for budgets, dates or constraints that make a trip impossible and says evidence gaps go into the assumptions.
+- The repeated-place check introduced the same day flagged a bus ticket and a restaurant used on several days. It now applies to sights and activities only.
+- The grounding check rejected "Bus transport" (transport names are generic by nature) and real Seoul markets that the model had cited to the accommodation search instead of the search that named them. Transport items now need a valid source id only; a place found in other evidence is a soft "miscited" issue shown to the traveller, and a place found in no evidence remains a hard failure.
+- The cassettes recorded under the faulty prompt, and those whose repair path changed with the new checks, were removed so they are recorded again with the fixed code rather than kept as evidence of the bug.

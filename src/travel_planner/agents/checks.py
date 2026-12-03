@@ -106,32 +106,45 @@ def distinctive_words(place: str, destination: str) -> set[str]:
     return {word for word in WORD.findall(normalise(place)) if len(word) >= 4} - excluded
 
 
-def grounding_problem(item: Item, evidence: dict[str, str], destination: str) -> str | None:
+def mentions(place: str, text: str, destination: str) -> bool:
+    folded = normalise(text)
+    if normalise(place) in folded:
+        return True
+    return any(word in folded for word in distinctive_words(place, destination))
+
+
+def grounding_issue(item: Item, evidence: dict[str, str], destination: str) -> Issue | None:
     if not item.source_ids:
-        return "no source"
+        return Issue(code="ungrounded", message="no source")
     unknown = [source for source in item.source_ids if source not in evidence]
     if unknown:
-        return f"unknown ids {unknown}"
-    cited_text = normalise(" ".join(evidence[source] for source in item.source_ids))
-    if normalise(item.place) in cited_text:
+        return Issue(code="ungrounded", message=f"unknown ids {unknown}")
+    if item.category == Category.TRANSPORT:
         return None
-    words = distinctive_words(item.place, destination)
-    if not words:
-        return "the name is too generic to verify; name a specific place from the evidence"
-    if not any(word in cited_text for word in words):
-        return f"not mentioned in {', '.join(item.source_ids)}"
-    return None
+    cited = " ".join(evidence[source] for source in item.source_ids)
+    if mentions(item.place, cited, destination):
+        return None
+    if not distinctive_words(item.place, destination) and normalise(item.place) not in normalise(
+        cited
+    ):
+        return Issue(code="ungrounded", message="the name is too generic to verify")
+    elsewhere = [key for key, text in evidence.items() if mentions(item.place, text, destination)]
+    if elsewhere:
+        message = (
+            f"cited {', '.join(item.source_ids)} but the place appears in {', '.join(elsewhere)}"
+        )
+        return Issue(code="miscited", message=message, severity="soft")
+    return Issue(code="ungrounded", message="not mentioned in any evidence")
 
 
 def check_grounding(itinerary: Itinerary, evidence: dict[str, str]) -> list[Issue]:
     issues = []
     for day_number, item in items_of(itinerary):
-        problem = grounding_problem(item, evidence, itinerary.destination)
-        if problem:
-            message = (
-                f"Day {day_number} '{item.place}' is not grounded in the evidence ({problem})."
-            )
-            issues.append(Issue(code="ungrounded", message=message))
+        issue = grounding_issue(item, evidence, itinerary.destination)
+        if issue:
+            label = "is not grounded in the evidence" if issue.code == "ungrounded" else "was"
+            text = f"Day {day_number} '{item.place}' {label} ({issue.message})."
+            issues.append(issue.model_copy(update={"message": text}))
     return issues
 
 
@@ -147,7 +160,7 @@ def check_lodging(itinerary: Itinerary, request: TripRequest) -> list[Issue]:
 def check_repeats(itinerary: Itinerary) -> list[Issue]:
     days_by_place: dict[str, set[int]] = {}
     for day_number, item in items_of(itinerary):
-        if item.category != Category.LODGING:
+        if item.category in (Category.SIGHT, Category.ACTIVITY):
             days_by_place.setdefault(normalise(item.place), set()).add(day_number)
     repeated = sorted(place for place, days in days_by_place.items() if len(days) > 1)
     if not repeated:
