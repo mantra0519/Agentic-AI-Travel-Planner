@@ -4,9 +4,9 @@ A multi-agent trip planner that turns a free-text request into a day-by-day itin
 costs computed in code, places cited to Wikivoyage, and a human approval step. It runs on the
 Groq free tier.
 
-Live demo: https://travel-planner-w0uw.onrender.com (Render free plan: the first visit after
-15 idle minutes takes about a minute to wake up, and the demo shares one free daily token
-budget).
+Live demo: https://travel-planner-w0uw.onrender.com. The home page links recorded example trips
+that replay without any model calls, so the demo works even when the free model quota is used
+up. On Render's free plan the first visit after 15 idle minutes takes about a minute to wake up.
 
 ## Problem
 
@@ -25,6 +25,12 @@ match its own table. Details in [evals/baseline/SUMMARY.md](evals/baseline/SUMMA
 - **Agents with narrow tools.** A deterministic supervisor routes to a researcher
   (Wikivoyage guide search), a logistics agent (weather, transport) and a planner that writes
   at most three days per call and may only cite evidence it was given.
+- **Model routing within a free tier.** Groq's free limits are per model, so only the planner
+  uses `gpt-oss-120b`; parsing, research, logistics and the critic use `gpt-oss-20b`. Each role
+  falls back to the other model on a rate limit, a model that hits its daily limit is skipped
+  for 15 minutes, and when both are out the page says so and points to the recorded examples.
+  A two-day plan measured 7 seconds and 3,873 / 1,594 tokens, down from 10,000 to 25,000 tokens
+  when every call used the large model.
 - **Arithmetic in code.** Costs are converted with ECB rates and `Decimal`, rounded per line,
   and summed into day, category and trip totals.
 - **Critic and repair.** Deterministic checks (day count, budget within 5%, lodging,
@@ -168,10 +174,10 @@ generated.
 
 ## Limitations
 
-- The golden set is only partly recorded on the current graph: 11 of 30 cases (Lisbon, one
-  clarification and the nine guard cases). The rest ran into the free tier's daily token
-  limit; recording all 30 needs most of a day's budget, and `make eval` records only the
-  missing cases. CI replays whatever is recorded.
+- The CI gate replays 11 recorded cases (a full plan, a clarification and nine guard and
+  injection cases). The other 19 golden cases are defined but not recorded: recording them
+  costs most of a day's free token budget, so they were left out on purpose. `make eval`
+  records them when wanted.
 - Many sights come back without a price, so totals understate real spend; the plan says how
   many items are unpriced.
 - Opening hours are only checked by the LLM critic, not against data.
@@ -182,8 +188,9 @@ generated.
   so the Render blueprint sets `RETRIEVAL_METHOD=bm25` (peak about 450 MB). BM25 scored
   recall@5 0.75 against 0.97 for dense on the whole corpus; searches are restricted to the
   destination's page, which narrows the gap. On a host with more memory, leave the default.
-- A plan takes about a minute and uses 10,000 to 25,000 tokens, which limits the free tier to
-  roughly ten plans a day.
+- The free tier still caps the live demo: with routing a plan uses about 2,500 large-model
+  tokens, which allows on the order of 50 to 80 plans a day across both models. The deployed
+  daily cap is 40 requests to keep a margin.
 
 Guide content: Wikivoyage, CC BY-SA 4.0. Intent data: CLINC150, CC BY 3.0. Injection data:
 deepset/prompt-injections and jackhhao/jailbreak-classification, Apache-2.0. Fonts: Fraunces

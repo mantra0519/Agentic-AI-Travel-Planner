@@ -11,7 +11,7 @@ from travel_planner.agents.tools import (
 )
 from travel_planner.api.plans import PlanService
 from travel_planner.core.cache import ttl_cache
-from travel_planner.core.llm import ModelLoader
+from travel_planner.core.llm import load_routed
 from travel_planner.core.log import logger
 from travel_planner.core.settings import Settings
 from travel_planner.observability.tracing import TracingClient
@@ -47,9 +47,11 @@ def providers(settings: Settings) -> tuple[Guides, Web, ForecastFn, RateFetcher]
 
 def build_plan_service(settings: Settings) -> PlanService:
     guides, web, forecast, rates = providers(settings)
-    client = ModelLoader(settings.model_provider).load_client(settings)
+    planner = load_routed(settings, settings.planner_models)
+    light = load_routed(settings, settings.light_models)
     deps = GraphDeps(
-        client=TracingClient(client, settings.model_provider),
+        client=TracingClient(planner, settings.model_provider),
+        light_client=TracingClient(light, settings.model_provider),
         research_tools=make_research_tools(guides, web),
         logistics_tools=make_logistics_tools(guides, web, forecast),
         fetch_rates=rates,

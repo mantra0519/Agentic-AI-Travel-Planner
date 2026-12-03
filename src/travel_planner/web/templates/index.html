@@ -16,4 +16,15 @@
   <button type="submit">Plan it</button>
 </form>
 <p class="hint">Planning takes about a minute on the free model tier.</p>
+{% if examples %}
+<section class="examples">
+  <h2>Or open a recorded example</h2>
+  <p class="hint">Saved runs replayed through the same graph, with no model calls.</p>
+  <ul>
+    {% for case_id, question in examples.items() %}
+    <li><a href="/examples/{{ case_id }}">{{ question }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
 {% endblock %}

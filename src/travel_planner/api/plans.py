@@ -9,9 +9,22 @@ from pydantic import BaseModel, Field
 from travel_planner.agents.nodes.review import ReviewDecision
 from travel_planner.agents.state import Issue, PlanStatus, Step, initial_state
 from travel_planner.api.export import render_plan_view
+from travel_planner.core.llm import QuotaExhaustedError
 from travel_planner.core.log import logger
 from travel_planner.domain.itinerary import Itinerary
 from travel_planner.domain.trip import TripRequest
+
+QUOTA_MESSAGE = (
+    "The free model quota for this demo is used up for now. It refills over the next few hours. "
+    "Meanwhile you can open one of the example trips."
+)
+
+
+def failure_message(exc: BaseException) -> str:
+    chain = [exc, exc.__cause__, exc.__context__]
+    if any(isinstance(error, QuotaExhaustedError) for error in chain):
+        return QUOTA_MESSAGE
+    return f"Planning failed: {type(exc).__name__}"
 
 
 class PlanNotFoundError(LookupError):
@@ -97,7 +110,7 @@ class PlanService:
             self.graph.invoke(payload, config)
         except Exception as exc:
             logger.exception("Plan %s failed", plan_id)
-            message = f"Planning failed: {type(exc).__name__}"
+            message = failure_message(exc)
             self.graph.update_state(config, {"status": "failed", "message": message})
             raise PlanFailedError(plan_id, message) from exc
         return self.get(plan_id)
@@ -141,7 +154,7 @@ def stream_plan(service: PlanService, plan_id: str, payload: Any) -> Iterator[di
                     yield progress_event(node, update)
     except Exception as exc:
         logger.exception("Plan %s failed while streaming", plan_id)
-        message = f"Planning failed: {type(exc).__name__}"
+        message = failure_message(exc)
         service.graph.update_state(config, {"status": "failed", "message": message})
     yield {"type": "plan", "plan": service.get(plan_id).model_dump(mode="json")}
 

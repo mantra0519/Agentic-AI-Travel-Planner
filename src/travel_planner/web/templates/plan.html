@@ -14,6 +14,10 @@
 {% endblock %}
 
 {% block content %}
+{% if example %}
+<p class="notice">Recorded example for: <em>{{ example }}</em><br>
+Replayed from a saved run of the planner, so no model calls were made. <a href="/">Plan your own trip</a>.</p>
+{% endif %}
 {% if running %}
 <ol class="log" id="progress" data-events="/trips/{{ plan_id }}/events" aria-live="polite"></ol>
 <p class="log__pending" id="pending">working...</p>
@@ -78,10 +82,11 @@
   {% endfor %}
 </ol>
 {% else %}
-<article class="notice"><p>{{ plan.pushback or plan.message or "No plan was produced." }}</p></article>
+<article class="notice"><p>{{ plan.pushback or plan.message or "No plan was produced." }}</p>
+{% if plan.status == "failed" %}<p><a href="/">See the recorded examples</a></p>{% endif %}</article>
 {% endif %}
 
-{% if not running and plan.status == "awaiting_approval" %}
+{% if not running and not example and plan.status == "awaiting_approval" %}
 <section class="review">
   <form method="post" action="/trips/{{ plan_id }}/approve">
     <button type="submit">Approve this plan</button>
@@ -93,7 +98,7 @@
     <button type="submit" class="button--quiet">Revise</button>
   </form>
 </section>
-{% elif not running and plan.status == "approved" %}
+{% elif not running and not example and plan.status == "approved" %}
 <p class="approved">Approved and saved.</p>
 {% endif %}
 {% if not running %}<p class="hint"><a href="/">Plan another trip</a></p>{% endif %}

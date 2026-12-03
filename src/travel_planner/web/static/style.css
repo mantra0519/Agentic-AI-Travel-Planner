@@ -227,6 +227,10 @@ button:hover { background: var(--accent); }
 
 .review { margin-top: 26px; display: grid; gap: 16px; }
 .review form { margin: 0; }
+.examples { margin-top: 32px; }
+.examples ul { padding-left: 18px; }
+.examples li { margin: 6px 0; }
+
 .approved { font-family: var(--mono); color: var(--stamp-green); text-transform: uppercase; letter-spacing: 0.1em; }
 
 .colophon { margin-top: 48px; font-size: 13px; color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 12px; }

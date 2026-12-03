@@ -28,7 +28,9 @@ class Settings(BaseSettings):
     agent_timeout_seconds: int = 240
     llm_max_tokens: int = 1500
     planner_max_tokens: int = 6000
-    llm_max_retries: int = 6
+    llm_max_retries: int = 2
+    planner_models: str = "openai/gpt-oss-120b,openai/gpt-oss-20b"
+    light_models: str = "openai/gpt-oss-20b,openai/gpt-oss-120b"
     reasoning_effort: Literal["low", "medium", "high"] = "low"
     structured_output_method: Literal["json_schema", "function_calling"] = "json_schema"
     structured_output_strict: bool = True

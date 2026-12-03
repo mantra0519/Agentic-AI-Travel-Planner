@@ -60,3 +60,9 @@ Remaining after these fixes, shown to the traveller at the approval step rather 
 - The repeated-place check introduced the same day flagged a bus ticket and a restaurant used on several days. It now applies to sights and activities only.
 - The grounding check rejected "Bus transport" (transport names are generic by nature) and real Seoul markets that the model had cited to the accommodation search instead of the search that named them. Transport items now need a valid source id only; a place found in other evidence is a soft "miscited" issue shown to the traveller, and a place found in no evidence remains a hard failure.
 - The cassettes recorded under the faulty prompt, and those whose repair path changed with the new checks, were removed so they are recorded again with the fixed code rather than kept as evidence of the bug.
+
+## 2026-12-03: keeping the demo usable on a free tier
+
+- Every LLM call used gpt-oss-120b, so one model's 200,000 daily tokens covered everything and a day of testing exhausted it, which would leave a recruiter clicking the demo link with a failed plan. Groq's limits are per model, so the planner now uses gpt-oss-120b and the other four roles use gpt-oss-20b, each falling back to the other model on HTTP 429. A model that reports a daily limit is skipped for 15 minutes instead of being retried for minutes per call. A live two-day plan went from 10,000 to 25,000 tokens to 3,873 in and 1,594 out, in 7 seconds, and the plan itself was fuller (two museums and two named meals per day).
+- When every model is rate limited the plan is marked failed with a plain message about the free quota, and the home page links recorded example trips that replay through the same graph with no model calls.
+- The remaining 19 golden cases were deliberately left unrecorded; the 11 recorded cases are the CI gate.
